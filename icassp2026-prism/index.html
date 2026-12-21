@@ -1,13 +1,36 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <!-- Primary Meta Tags -->
+  <!-- Zero-FOUC theme boot: runs before any stylesheet. Keep parsing rules in sync with shared/theme.js. -->
+  <script>
+    (function () {
+      var preference = 'system';
+      try {
+        var stored = window.localStorage.getItem('ztqing4sci.theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored;
+      } catch (error) {
+        /* Storage unavailable: stay with system. */
+      }
+      var resolved = preference;
+      try {
+        if (preference === 'system') {
+          resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-preference', preference);
+        root.style.colorScheme = resolved;
+      } catch (error) {
+        /* Keep the light defaults if the environment rejects DOM access. */
+      }
+    })();
+  </script>
+
   <meta name="title"
-    content="PRISM: PROPAGATING-BASED REFINED SEMANTIC FEATURES WITH BIPARTITE MATCHING FOR VISIBLE-INFRARED GROUP RE-IDENTIFICATION">
+    content="PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-identification">
   <meta name="description"
     content="Visible-infrared group re-identification (VI-GReID) aims to match group images containing the same members captured by visible and infrared cameras. Existing methods project different modality features into a shared embedding space and leverage the pedestrian relationships for inference. However, they overlook modality-related information and bidirectional relationships, while employing inefficient matching strategies. To address these issues, we propose a Propagating-based Refined Semantic Features with Bipartite Matching (PRISM) framework, which learns discriminative representations and bridges the modality gap for efficient group matching. Specifically, Modality-Aware Semantic Alignment (MASA) is designed to generate modality-aware prototypes to aggregate discriminative features. Moreover, we present a Global-Local Propagation Refinement (GLPR) to refine feature representations via high-confidence relationships. To measure group similarity, we model this as a bipartite matching problem and introduce Minimum Cost Bipartite Matching (MCBM) to solve it. Extensive experiments on four benchmark datasets demonstrate the superiority of our proposed method.">
   <meta name="keywords"
@@ -15,330 +38,314 @@
   <meta name="author" content="Ping Hu, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao">
   <meta name="robots" content="index, follow">
   <meta name="language" content="English">
+  <meta name="theme-color" content="#FFFFFF">
 
   <!-- Academic/Research Specific -->
   <meta name="citation_title"
-    content="PRISM: PROPAGATING-BASED REFINED SEMANTIC FEATURES WITH BIPARTITE MATCHING FOR VISIBLE-INFRARED GROUP RE-IDENTIFICATION">
+    content="PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-identification">
   <meta name="citation_author" content="Ping Hu, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao">
   <meta name="citation_publication_date" content="2026">
   <meta name="citation_conference_title" content="ICASSP 2026">
-  <!-- No PDF meta tag: ICASSP 2026 has no public direct PDF link; the Paper button points to IEEE Xplore. -->
+  <!-- No PDF meta tag: there is no public direct PDF link; the Paper button points to IEEE Xplore. -->
 
-  <!-- Additional SEO -->
-  <meta name="theme-color" content="#2563eb">
-  <meta name="msapplication-TileColor" content="#2563eb">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-identification</title>
 
-  <!-- Preconnect for performance -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preconnect" href="https://ajax.googleapis.com">
-  <link rel="preconnect" href="https://documentcloud.adobe.com">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <!-- Inline brand favicon (same data URI as the organization homepage); avoids an implicit /favicon.ico request. -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%2318181B%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%232563EB%22/%3E%3C/svg%3E">
 
-  <title>PRISM: PROPAGATING-BASED REFINED SEMANTIC FEATURES WITH BIPARTITE MATCHING FOR VISIBLE-INFRARED GROUP
-    RE-IDENTIFICATION</title>
-
-  <!-- Favicon and App Icons -->
-  <!-- <link rel="icon" type="image/x-icon" href="static/images/favicon.ico">
-  <link rel="apple-touch-icon" href="static/images/favicon.ico"> -->
-  <!-- Inline brand icon (same data URI as the organization homepage); avoids an implicit /favicon.ico request. -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%230F172A%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%23F59E0B%22/%3E%3C/svg%3E">
-
-  <!-- Critical CSS - Load synchronously -->
-  <link rel="stylesheet" href="static/css/bulma.min.css">
-  <link rel="stylesheet" href="static/css/index.css">
-
-  <!-- Non-critical CSS - Load asynchronously -->
-  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style"
-    onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style"
-    onload="this.onload=null;this.rel='stylesheet'">
-  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style"
-    onload="this.onload=null;this.rel='stylesheet'">
-
-  <!-- Fallback for browsers that don't support preload -->
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <link rel="stylesheet" href="../shared/paper.css">
   <noscript>
-    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
-    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
-    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+    <style>
+      /* Progressive enhancement: theme switching and clipboard copy need JavaScript, so hide these controls when scripting is unavailable. */
+      .theme-switch,
+      .copy-bibtex-btn { display: none !important; }
+    </style>
   </noscript>
-
-  <!-- Fonts - Optimized loading -->
-  <link
-    href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap"
-    rel="stylesheet">
-
-  <!-- Defer non-critical JavaScript -->
-  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-  <script defer src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
-  <script defer src="static/js/fontawesome.all.min.js"></script>
-  <script defer src="static/js/bulma-carousel.min.js"></script>
-  <script defer src="static/js/bulma-slider.min.js"></script>
-  <script defer src="static/js/index.js"></script>
-
-  <!-- Back link to the organization homepage -->
-  <style>
-    .back-home {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 1rem 1.25rem 0;
-    }
-
-    .back-home a {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      color: var(--text-secondary);
-      font-size: 0.95rem;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: 6px;
-      transition: color 0.2s ease;
-    }
-
-    .back-home a:hover,
-    .back-home a:focus-visible {
-      color: var(--primary-color);
-    }
-  </style>
+  <script defer src="../shared/theme.js"></script>
 </head>
 
 <body>
+  <!--
+    Standard paper subpage template.
+    Reuse: ../shared/tokens.css, ../shared/base.css, ../shared/paper.css and
+    ../shared/theme.js (plus the zero-FOUC inline boot above). Copy this
+    directory to ../<venue><year>-<name>/ and replace the paper content and
+    the static/images/ assets; keep the shared head/header/footer structure.
+  -->
+  <a class="skip-link" href="#main">Skip to main content</a>
 
-  <!-- Back to Ztqing4Sci organization homepage -->
-  <nav class="back-home" aria-label="Back to Ztqing4Sci homepage">
-    <a href="../">&larr; Ztqing4Sci</a>
-  </nav>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand brand-back" href="../" aria-label="Back to Ztqing4Sci homepage">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+        <span class="brand-name">Ztqing4Sci</span>
+      </a>
 
-  <!-- Scroll to Top Button -->
-  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
-    <i class="fas fa-chevron-up"></i>
-  </button>
-
-  <main id="main-content">
-    <section class="hero">
-      <div class="hero-body">
-        <div class="container is-max-desktop">
-          <div class="columns is-centered">
-            <div class="column has-text-centered">
-              <h1 class="title is-1 publication-title">PRISM: PROPAGATING-BASED REFINED SEMANTIC FEATURES WITH BIPARTITE
-                MATCHING FOR VISIBLE-INFRARED GROUP RE-IDENTIFICATION</h1>
-
-              <div class="column has-text-centered">
-                <div class="venue-links-row">
-                  <div class="publication-links">
-                    <span class="link-block">
-                      <a href="https://ieeexplore.ieee.org/document/11462296" target="_blank"
-                        class="external-link button is-normal is-rounded is-dark">
-                        <span class="icon">
-                          <i class="fas fa-file-pdf"></i>
-                        </span>
-                        <span>Paper</span>
-                      </a>
-                    </span>
-
-                    <span class="link-block">
-                      <a href="https://github.com/Ztqing4Sci/ICASSP2026-PRISM" target="_blank"
-                        class="external-link button is-normal is-rounded is-dark">
-                        <span class="icon">
-                          <i class="fab fa-github"></i>
-                        </span>
-                        <span>Code</span>
-                      </a>
-                    </span>
-
-                    <!-- <span class="link-block">
-                      <a href="https://arxiv.org/search/?query=PRISM+Visible-Infrared+Group+Re-Identification&searchtype=all"
-                        target="_blank" class="external-link button is-normal is-rounded is-dark">
-                        <span class="icon">
-                          <i class="ai ai-arxiv"></i>
-                        </span>
-                        <span>arXiv</span>
-                      </a>
-                    </span> -->
-                  </div>
-                  <a href="javascript:void(0);" class="publication-venue">ICASSP 2026</a>
-                </div>
-              </div>
-
-              <div class="is-size-5 publication-authors">
-                <span class="author-block">
-                  <!-- <a href="https://it.xju.edu.cn/info/1146/2524.htm" target="_blank">Ping Hu</a><sup>1,2*</sup>,</span> -->
-                  <a href="javascript:void(0);" onclick="return false;">Ping Hu</a><sup>1,2*</sup>,</span>
-                <span class="author-block">
-                  <a href="https://ztqing.github.io/" target="_blank">Tongqing Zhu</a><sup>1,2</sup>,</span>
-                <span class="author-block">
-                  <a href="javascript:void(0);" onclick="return false;">Lianjin Han</a><sup>1,2</sup>,</span>
-                <span class="author-block">
-                  <a href="javascript:void(0);" onclick="return false;">Junhang Wu</a><sup>1,2</sup>,</span>
-                <span class="author-block">
-                  <a href="javascript:void(0);" onclick="return false;">Kai Zhao</a><sup>1,2</sup>,</span>
-                <span class="author-block">
-                  <a href="javascript:void(0);" onclick="return false;">Zheng Zhu</a><sup>5</sup>,</span>
-                <span class="author-block">
-                  <a href="javascript:void(0);" onclick="return false;">Jian Zhao</a><sup>3,4</sup>
-                </span>
-              </div>
-
-              <div class="is-size-5 publication-authors">
-                <span class="author-block"><sup>1</sup>School of Computer Science and Technology, Xinjiang University,
-                  Xinjiang, China</span><br>
-                <span class="author-block"><sup>2</sup>Joint International Research Laboratory of Silk Road Multilingual
-                  Cognitive Computing, Xinjiang, China</span><br>
-                <span class="author-block"><sup>3</sup>School of Artificial Intelligence, Optics and Electronics,
-                  Northwestern Polytechnical University, China</span><br>
-                <span class="author-block"><sup>4</sup>Institute of Artificial Intelligence, China Telecom,
-                  China;</span>
-                <span class="author-block"><sup>5</sup>GigaAI, China</span>
-                <span class="eql-cntrb"><br><sup>*</sup>Corresponding Author</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-
-    <section class="section hero is-light">
-      <div class="container is-max-desktop">
-        <div class="columns is-centered has-text-centered">
-          <div class="column is-four-fifths">
-            <h2 class="title is-3">Abstract</h2>
-            <div class="content has-text-justified">
-              <p>
-                Visible-infrared group re-identification (VI-GReID) aims to match group images containing the same
-                members captured by visible and infrared cameras. Existing methods project different modality features
-                into a shared embedding space and leverage the pedestrian relationships for inference. However, they
-                overlook modality-related information and bidirectional relationships, while employing inefficient
-                matching strategies. To address these issues, we propose a Propagating-based Refined Semantic Features
-                with Bipartite Matching (PRISM) framework, which learns discriminative representations and bridges the
-                modality gap for efficient group matching. Specifically, Modality-Aware Semantic Alignment (MASA) is
-                designed to generate modality-aware prototypes to aggregate discriminative features. Moreover, we
-                present a Global-Local Propagation Refinement (GLPR) to refine feature representations via
-                high-confidence relationships. To measure group similarity, we model this as a bipartite matching
-                problem and introduce Minimum Cost Bipartite Matching (MCBM) to solve it. Extensive experiments on four
-                benchmark datasets demonstrate the superiority of our proposed method.
-              </p>
-            </div>
-            <figure>
-              <img src="static/images/question.png"
-                alt="Motivation and challenge of visible-infrared group re-identification" loading="lazy" />
-              <figcaption class="has-text-centered">Challenge illustration: cross-modality discrepancy leads to
-                scattered distributions and unreliable group-level matching.</figcaption>
-            </figure>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="section">
-      <div class="container is-max-desktop section-narrow">
-        <h2 class="title is-3 has-text-centered">Framework</h2>
-        <div class="content has-text-justified">
-          <p>
-            PRISM consists of three collaborative modules for VI-GReID: MASA, GLPR, and MCBM.
-            MASA decomposes prototypes into a shared base and modality-specific offsets to produce modality-aware part
-            features while preserving permutation invariance.
-            GLPR then performs confidence-guided global-to-local propagation, reducing modality gaps and improving
-            identity compactness.
-            Finally, MCBM formulates group matching as a size-penalized bipartite optimization problem and computes
-            robust group-level distances.
-          </p>
-          <p>
-            This design explicitly addresses three core challenges in VI-GReID: modality discrepancy, ambiguous
-            cross-set relations, and group-size inconsistency.
-          </p>
-        </div>
-        <figure>
-          <img src="static/images/frame.png" alt="Overall architecture of PRISM with MASA, GLPR and MCBM"
-            loading="lazy" />
-          <figcaption class="has-text-centered">Overall architecture of PRISM: MASA for semantic alignment, GLPR for
-            propagation refinement, and MCBM for robust group matching.</figcaption>
-        </figure>
-      </div>
-    </section>
-
-    <section class="section hero is-light">
-      <div class="container is-max-desktop section-narrow">
-        <h2 class="title is-3 has-text-centered">Experimental Results</h2>
-        <div class="content has-text-justified">
-          <p>
-            On CM-Group, PRISM achieves <strong>80.4% Rank-1</strong> and <strong>81.7% mAP</strong>, significantly
-            surpassing previous methods.
-            On person-level VI-ReID benchmarks, PRISM also shows strong generalization: <strong>91.0/91.4</strong>
-            (Rank-1/mAP) on SYSU-MM01 all-search,
-            <strong>97.5/97.5</strong> on RegDB IR-to-VIS, and <strong>75.5/75.3</strong> on LLCM IR-to-VIS.
-          </p>
-          <p>
-            Visualization results further demonstrate that PRISM progressively enlarges inter-/intra-class margins and
-            yields more compact, modality-invariant clusters, confirming the effectiveness of MASA and GLPR.
-          </p>
-        </div>
-        <figure>
-          <img src="static/images/visual.png" alt="Distance distribution and t-SNE visualization comparisons"
-            loading="lazy" />
-          <figcaption class="has-text-centered">Feature distribution visualization: PRISM increases class separability
-            and improves cluster compactness across modalities.</figcaption>
-        </figure>
-      </div>
-    </section>
-    <!--End paper poster -->
-
-
-
-    <!--BibTex citation -->
-    <section class="section" id="BibTeX">
-      <div class="container is-max-desktop content section-narrow">
-        <div class="bibtex-header">
-          <h2 class="title">BibTeX</h2>
-          <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
-            <i class="fas fa-copy"></i>
-            <span class="copy-text">Copy</span>
+      <div class="header-tools">
+        <div class="theme-switch" role="group" aria-label="Theme">
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false" title="Light" aria-label="Light">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false" title="Dark" aria-label="Dark">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="system" aria-pressed="true" title="System" aria-label="System">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
           </button>
         </div>
-        <pre id="bibtex-code"><code>@InProceedings{Hu2026PRISM,
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="paper-main">
+    <div class="paper-container">
+      <section class="paper-hero" aria-labelledby="paper-title">
+        <div class="paper-meta">
+          <span class="venue-tag">ICASSP 2026</span>
+        </div>
+
+        <h1 class="paper-title" id="paper-title">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-identification</h1>
+
+        <p class="paper-authors">
+          <span class="author">Ping Hu<sup>1,2*</sup></span>,
+          <span class="author"><a href="https://ztqing.github.io/" target="_blank" rel="noopener noreferrer">Tongqing Zhu</a><sup>1,2</sup></span>,
+          <span class="author">Lianjin Han<sup>1,2</sup></span>,
+          <span class="author">Junhang Wu<sup>1,2</sup></span>,
+          <span class="author">Kai Zhao<sup>1,2</sup></span>,
+          <span class="author">Zheng Zhu<sup>5</sup></span>,
+          <span class="author">Jian Zhao<sup>3,4</sup></span>
+        </p>
+
+        <p class="paper-affiliations">
+          <span class="affiliation"><sup>1</sup>School of Computer Science and Technology, Xinjiang University, Xinjiang, China</span>
+          <span class="affiliation"><sup>2</sup>Joint International Research Laboratory of Silk Road Multilingual Cognitive Computing, Xinjiang, China</span>
+          <span class="affiliation"><sup>3</sup>School of Artificial Intelligence, Optics and Electronics, Northwestern Polytechnical University, China</span>
+          <span class="affiliation"><sup>4</sup>Institute of Artificial Intelligence, China Telecom, China;</span>
+          <span class="affiliation"><sup>5</sup>GigaAI, China</span>
+          <span class="paper-corresponding"><sup>*</sup>Corresponding Author</span>
+        </p>
+
+        <div class="paper-links">
+          <a class="btn btn-primary" href="https://ieeexplore.ieee.org/document/11462296" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+            <span>Paper</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci/ICASSP2026-PRISM" target="_blank" rel="noopener noreferrer">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg>
+            <span>Code</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="paper-section" aria-labelledby="abstract-title">
+        <h2 id="abstract-title">Abstract</h2>
+        <p>
+          Visible-infrared group re-identification (VI-GReID) aims to match group images containing the same members
+          captured by visible and infrared cameras. Existing methods project different modality features into a shared
+          embedding space and leverage the pedestrian relationships for inference. However, they overlook
+          modality-related information and bidirectional relationships, while employing inefficient matching strategies.
+          To address these issues, we propose a Propagating-based Refined Semantic Features with Bipartite Matching
+          (PRISM) framework, which learns discriminative representations and bridges the modality gap for efficient
+          group matching. Specifically, Modality-Aware Semantic Alignment (MASA) is designed to generate modality-aware
+          prototypes to aggregate discriminative features. Moreover, we present a Global-Local Propagation Refinement
+          (GLPR) to refine feature representations via high-confidence relationships. To measure group similarity, we
+          model this as a bipartite matching problem and introduce Minimum Cost Bipartite Matching (MCBM) to solve it.
+          Extensive experiments on four benchmark datasets demonstrate the superiority of our proposed method.
+        </p>
+
+        <figure class="paper-figure">
+          <div class="figure-frame">
+            <img src="static/images/question.png" width="4571" height="3422" loading="lazy"
+              alt="Motivation and challenge of visible-infrared group re-identification">
+          </div>
+          <figcaption>Challenge illustration: cross-modality discrepancy leads to scattered distributions and
+            unreliable group-level matching.</figcaption>
+        </figure>
+      </section>
+
+      <section class="paper-section" aria-labelledby="framework-title">
+        <h2 id="framework-title">Framework</h2>
+        <p>
+          PRISM consists of three collaborative modules for VI-GReID: MASA, GLPR, and MCBM.
+          MASA decomposes prototypes into a shared base and modality-specific offsets to produce modality-aware part
+          features while preserving permutation invariance.
+          GLPR then performs confidence-guided global-to-local propagation, reducing modality gaps and improving
+          identity compactness.
+          Finally, MCBM formulates group matching as a size-penalized bipartite optimization problem and computes
+          robust group-level distances.
+        </p>
+        <p>
+          This design explicitly addresses three core challenges in VI-GReID: modality discrepancy, ambiguous
+          cross-set relations, and group-size inconsistency.
+        </p>
+
+        <figure class="paper-figure">
+          <div class="figure-frame">
+            <img src="static/images/frame.png" width="9308" height="4461" loading="lazy"
+              alt="Overall architecture of PRISM with MASA, GLPR and MCBM">
+          </div>
+          <figcaption>Overall architecture of PRISM: MASA for semantic alignment, GLPR for propagation refinement,
+            and MCBM for robust group matching.</figcaption>
+        </figure>
+      </section>
+
+      <section class="paper-section" aria-labelledby="results-title">
+        <h2 id="results-title">Experimental Results</h2>
+        <p>
+          On CM-Group, PRISM achieves <strong>80.4% Rank-1</strong> and <strong>81.7% mAP</strong>, significantly
+          surpassing previous methods.
+          On person-level VI-ReID benchmarks, PRISM also shows strong generalization: <strong>91.0/91.4</strong>
+          (Rank-1/mAP) on SYSU-MM01 all-search,
+          <strong>97.5/97.5</strong> on RegDB IR-to-VIS, and <strong>75.5/75.3</strong> on LLCM IR-to-VIS.
+        </p>
+        <p>
+          Visualization results further demonstrate that PRISM progressively enlarges inter-/intra-class margins and
+          yields more compact, modality-invariant clusters, confirming the effectiveness of MASA and GLPR.
+        </p>
+
+        <figure class="paper-figure">
+          <div class="figure-frame">
+            <img src="static/images/visual.png" width="9462" height="4251" loading="lazy"
+              alt="Distance distribution and t-SNE visualization comparisons">
+          </div>
+          <figcaption>Feature distribution visualization: PRISM increases class separability and improves cluster
+            compactness across modalities.</figcaption>
+        </figure>
+      </section>
+
+      <section class="paper-section paper-section--bibtex" id="BibTeX" aria-labelledby="bibtex-title">
+        <div class="bibtex-header">
+          <h2 id="bibtex-title">BibTeX</h2>
+          <button type="button" class="btn btn-secondary copy-bibtex-btn" id="copy-bibtex" aria-label="Copy BibTeX to clipboard" title="Copy BibTeX to clipboard">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>
+            <span class="copy-text">Copy</span>
+          </button>
+          <span class="visually-hidden" id="copy-status" role="status" aria-live="polite"></span>
+        </div>
+        <pre class="bibtex-code" id="bibtex-code"><code>@InProceedings{Hu2026PRISM,
       author={Hu, Ping and Zhu, Tongqing and Han, Lianjin and Wu, Junhang and Zhao, Kai and Zhu, Zheng and Zhao, Jian},
       booktitle={ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
       title={PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-identification},
       year={2026},
       pages={9727-9731}
 }</code></pre>
-      </div>
-    </section>
-    <!--End BibTex citation -->
+      </section>
+    </div>
+  </main>
 
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-credit">
+        This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a>
+        which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener noreferrer">Nerfies</a>
+        project page. You are free to borrow the source code of this website, we just ask that you link back to this
+        page in the footer. <br>
+        This website is licensed under a <a rel="license noopener noreferrer" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+        Commons Attribution-ShareAlike 4.0 International License</a>.
+      </p>
+    </div>
+  </footer>
 
-    <footer class="footer">
-      <div class="container">
-        <div class="columns is-centered">
-          <div class="column is-8">
-            <div class="content">
+  <button type="button" class="to-top" id="to-top" aria-label="Back to top" title="Back to top">
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m18 15-6-6-6 6"/></svg>
+  </button>
 
-              <p>
-                This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template"
-                  target="_blank">Academic Project Page Template</a> which was adopted from the <a
-                  href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
-                You are free to borrow the source code of this website, we just ask that you link back to this page in
-                the footer. <br> This website is licensed under a <a rel="license"
-                  href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
-                  Commons Attribution-ShareAlike 4.0 International License</a>.
-              </p>
+  <script>
+    (function () {
+      'use strict';
 
-            </div>
-          </div>
-        </div>
-      </div>
-    </footer>
+      // ---------- BibTeX: copy exactly what the page displays ----------
+      var copyButton = document.getElementById('copy-bibtex');
+      var copyLabel = copyButton ? copyButton.querySelector('.copy-text') : null;
+      var copyStatus = document.getElementById('copy-status');
+      var bibtexCode = document.getElementById('bibtex-code');
+      var copyTimer = 0;
 
-    <!-- Statcounter tracking code -->
+      function resetCopyFeedback() {
+        if (!copyButton) return;
+        copyButton.removeAttribute('data-copy-state');
+        if (copyLabel) copyLabel.textContent = 'Copy';
+        if (copyStatus) copyStatus.textContent = '';
+      }
 
-    <!-- You can add a tracker to track page visits by creating an account at statcounter.com -->
+      function showCopyFeedback(state, message) {
+        window.clearTimeout(copyTimer);
+        if (copyButton) copyButton.setAttribute('data-copy-state', state);
+        if (copyLabel) copyLabel.textContent = state === 'copied' ? 'Copied' : 'Copy failed';
+        if (copyStatus) copyStatus.textContent = message;
+        copyTimer = window.setTimeout(resetCopyFeedback, 2000);
+      }
 
-    <!-- End of Statcounter Code -->
+      // execCommand fallback for environments where Clipboard API is absent or rejected.
+      function fallbackCopy(text) {
+        var textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.setAttribute('readonly', '');
+        textarea.style.position = 'fixed';
+        textarea.style.top = '0';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.select();
+        var copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (error) {
+          copied = false;
+        }
+        document.body.removeChild(textarea);
+        if (copyButton) copyButton.focus({ preventScroll: true });
+        return copied;
+      }
 
+      if (copyButton && bibtexCode) {
+        copyButton.addEventListener('click', function () {
+          var text = bibtexCode.textContent;
+          var done = function (success) {
+            showCopyFeedback(
+              success ? 'copied' : 'failed',
+              success ? 'BibTeX copied to clipboard.' : 'Copy failed. Select the BibTeX text manually.'
+            );
+          };
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).then(function () {
+              done(true);
+            }).catch(function () {
+              done(fallbackCopy(text));
+            });
+            return;
+          }
+          done(fallbackCopy(text));
+        });
+      }
+
+      // ---------- Lightweight back-to-top control ----------
+      var toTop = document.getElementById('to-top');
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      function syncToTopVisibility() {
+        if (!toTop) return;
+        if (window.scrollY > 320) {
+          toTop.classList.add('is-visible');
+        } else {
+          toTop.classList.remove('is-visible');
+        }
+      }
+
+      if (toTop) {
+        syncToTopVisibility();
+        window.addEventListener('scroll', syncToTopVisibility, { passive: true });
+        toTop.addEventListener('click', function () {
+          if (reduceMotion.matches) {
+            window.scrollTo(0, 0);
+          } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        });
+      }
+    })();
+  </script>
 </body>
-
 </html>

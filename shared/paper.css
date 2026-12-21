@@ -1,0 +1,287 @@
+/*
+ * Ztqing4Sci shared paper template layout. Load after tokens.css and base.css.
+ * Every paper subpage reuses this file; only paper-specific content and asset
+ * paths belong to the page itself.
+ */
+
+.paper-main {
+  padding-top: clamp(2.5rem, 6vw, 4.5rem);
+  padding-bottom: clamp(3rem, 8vw, 5rem);
+}
+
+.paper-container {
+  width: min(100% - 3rem, var(--reading-width));
+  margin-inline: auto;
+}
+
+/* ============ Title block ============ */
+.paper-hero {
+  margin-bottom: clamp(2rem, 4.5vw, 2.75rem);
+  padding-bottom: clamp(1.75rem, 4vw, 2.25rem);
+  border-bottom: 1px solid var(--border);
+}
+
+.paper-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.paper-title {
+  margin: 0 0 1.375rem;
+  color: var(--text);
+  font-size: clamp(1.75rem, 4.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.16;
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.paper-authors {
+  margin: 0 0 1rem;
+  color: var(--text);
+  font-size: 1.0625rem;
+  font-weight: 450;
+  line-height: 1.9;
+}
+
+.paper-authors .author {
+  white-space: nowrap;
+}
+
+.paper-authors sup,
+.paper-affiliations sup {
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.paper-authors a {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.paper-authors a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+.paper-affiliations {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+
+.paper-affiliations .affiliation {
+  display: block;
+}
+
+.paper-affiliations .affiliation sup {
+  margin-right: 0.15em;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+}
+
+.paper-corresponding {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.paper-corresponding sup {
+  margin-right: 0.2em;
+  font-family: var(--font-mono);
+}
+
+.paper-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+
+/* ============ Reading sections ============ */
+.paper-section {
+  margin-bottom: clamp(2rem, 4.5vw, 2.75rem);
+}
+
+.paper-section + .paper-section {
+  padding-top: clamp(2rem, 4.5vw, 2.75rem);
+  border-top: 1px solid var(--border);
+}
+
+.paper-section h2 {
+  margin: 0 0 1rem;
+  color: var(--text);
+  font-size: clamp(1.375rem, 2.5vw, 1.625rem);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.paper-section p {
+  margin: 0 0 1rem;
+  color: var(--text);
+  font-size: 1rem;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.paper-section p:last-child {
+  margin-bottom: 0;
+}
+
+.paper-section strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+/* ============ Figures ============ */
+.paper-figure {
+  margin: 1.5rem 0 0;
+}
+
+.paper-figure figcaption {
+  margin-top: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ============ BibTeX ============ */
+.paper-section--bibtex {
+  margin-bottom: 0;
+}
+
+.bibtex-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.bibtex-header h2 {
+  margin-bottom: 0;
+}
+
+.bibtex-code {
+  margin: 0;
+  padding: 1rem 1.125rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  tab-size: 2;
+  white-space: pre;
+  -webkit-overflow-scrolling: touch;
+}
+
+.bibtex-code code {
+  font: inherit;
+}
+
+.copy-bibtex-btn {
+  flex: none;
+}
+
+.copy-bibtex-btn[data-copy-state="copied"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.copy-bibtex-btn[data-copy-state="failed"] {
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+/* ============ Back-to-top control ============ */
+.to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text-secondary);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--motion-fast), visibility var(--motion-fast), color var(--motion-fast),
+    background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.to-top:hover {
+  border-color: var(--border-strong);
+  background-color: var(--bg-subtle);
+  color: var(--text);
+}
+
+.to-top .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* ============ Small screens ============ */
+@media (max-width: 600px) {
+  .paper-container {
+    width: calc(100% - 2rem);
+  }
+
+  .paper-authors {
+    font-size: 0.9375rem;
+    line-height: 1.85;
+  }
+
+  .paper-section p {
+    font-size: 0.9688rem;
+    line-height: 1.78;
+  }
+
+  .bibtex-code {
+    padding: 0.875rem 1rem;
+    font-size: 0.75rem;
+  }
+
+  .to-top {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .paper-links {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .paper-links .btn {
+    width: 100%;
+  }
+}

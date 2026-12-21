@@ -1,0 +1,539 @@
+/*
+ * Ztqing4Sci shared base: reset, focus & skip link, site header/footer,
+ * language + theme switches, buttons, venue tags, paper cards and the
+ * research-figure frame. Load after shared/tokens.css on every page.
+ */
+
+/* ============ Reset & base ============ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+pre {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+a:hover {
+  color: var(--accent-hover);
+}
+
+::selection {
+  background-color: var(--accent-soft);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.container {
+  width: min(100% - 3rem, var(--layout-width));
+  margin-inline: auto;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  color: var(--text);
+  transform: translateY(0);
+}
+
+/* ============ Shared header ============ */
+.site-header {
+  border-bottom: 1px solid var(--border);
+  background-color: var(--bg);
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.75rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.brand:hover {
+  color: var(--text);
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1;
+  transition: border-color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.brand:hover .brand-mark {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.brand-name {
+  white-space: nowrap;
+}
+
+.brand-back .icon {
+  width: 1rem;
+  height: 1rem;
+  color: var(--text-muted);
+  transition: color var(--motion-fast);
+}
+
+.brand-back:hover .icon {
+  color: var(--accent);
+}
+
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+/* Language + theme segmented controls share one compact geometry. */
+.lang-switch,
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-subtle);
+}
+
+.lang-btn,
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: color var(--motion-fast), background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.lang-btn {
+  min-width: 2.125rem;
+  padding: 0 0.45rem;
+}
+
+.theme-btn {
+  width: 1.75rem;
+}
+
+.theme-btn .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.lang-btn:hover,
+.theme-btn:hover {
+  color: var(--text);
+  background-color: var(--surface);
+}
+
+.lang-btn[aria-pressed="true"],
+.theme-btn[aria-pressed="true"] {
+  /* accent-hover keeps pressed labels/icons at WCAG AA on the composited accent-soft background in both themes. */
+  color: var(--accent-hover);
+  background-color: var(--accent-soft);
+  border-color: var(--accent-soft);
+}
+
+.lang-slash {
+  color: var(--border-strong);
+  font-size: 0.6875rem;
+  line-height: 1;
+  user-select: none;
+}
+
+/* ============ Buttons ============ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 550;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--motion-fast), background-color var(--motion-fast), border-color var(--motion-fast);
+}
+
+.btn .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.btn-secondary {
+  background-color: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-subtle);
+  border-color: var(--text-muted);
+  color: var(--text);
+}
+
+/* ============ Venue tag ============ */
+.venue-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* ============ Paper card shell ============ */
+.paper-card {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+/* ============ Research figures (white-paper illustration frame) ============ */
+/*
+ * Light: a quiet tinted mat with a hairline border.
+ * Dark: keep white-background diagrams on a soft #F4F4F5 paper mat with 12px
+ * padding and a gentle dimming filter, so they neither invert nor glare.
+ * The override colour below is intentionally the only literal figure colour.
+ */
+.figure-frame {
+  margin: 0;
+  padding: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background-color: var(--bg-subtle);
+}
+
+.figure-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  filter: none;
+}
+
+[data-theme="dark"] .figure-frame {
+  padding: 12px;
+  border-color: var(--border);
+  background-color: #F4F4F5;
+}
+
+[data-theme="dark"] .figure-frame img {
+  filter: brightness(0.93) contrast(1.02);
+}
+
+/* ============ Shared footer ============ */
+.site-footer {
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+}
+
+.footer-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.footer-copy {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+}
+
+.footer-credit {
+  max-width: var(--reading-width);
+  margin: 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.footer-credit a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+  transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
+}
+
+.footer-credit a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+/* ============ Responsive chrome ============ */
+@media (max-width: 600px) {
+  .container {
+    width: calc(100% - 2rem);
+  }
+
+  .header-inner {
+    gap: 0.5rem;
+    min-height: 3.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+
+  .brand {
+    gap: 0.4rem;
+    font-size: 0.875rem;
+  }
+
+  .brand-mark {
+    width: 1.625rem;
+    height: 1.625rem;
+    font-size: 0.75rem;
+  }
+
+  .header-tools {
+    gap: 0.375rem;
+  }
+
+  .lang-switch,
+  .theme-switch {
+    gap: 1px;
+  }
+
+  .lang-btn,
+  .theme-btn {
+    height: 1.625rem;
+  }
+
+  .lang-btn {
+    min-width: 1.875rem;
+    padding: 0 0.3rem;
+    font-size: 0.75rem;
+  }
+
+  .theme-btn {
+    width: 1.625rem;
+  }
+
+  .theme-btn .icon {
+    width: 0.9375rem;
+    height: 0.9375rem;
+  }
+
+  .lang-slash {
+    font-size: 0.625rem;
+  }
+
+  .footer-inner {
+    align-items: flex-start;
+  }
+}
+
+/* Below this width the home header keeps the brand mark only so the two
+ * control groups stay on one compact row. */
+@media (max-width: 340px) {
+  .brand--home .brand-name {
+    display: none;
+  }
+}
+
+/* ============ Motion preferences ============ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

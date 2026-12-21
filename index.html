@@ -3,438 +3,183 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Zero-FOUC theme boot: runs before any stylesheet. Keep parsing rules in sync with shared/theme.js. -->
+  <script>
+    (function () {
+      var preference = 'system';
+      try {
+        var stored = window.localStorage.getItem('ztqing4sci.theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored;
+      } catch (error) {
+        /* Storage unavailable: stay with system. */
+      }
+      var resolved = preference;
+      try {
+        if (preference === 'system') {
+          resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-preference', preference);
+        root.style.colorScheme = resolved;
+      } catch (error) {
+        /* Keep the light defaults if the environment rejects DOM access. */
+      }
+    })();
+  </script>
+
   <title>Ztqing4Sci · 学术论文与开源项目</title>
   <meta name="description" content="Ztqing4Sci 的学术论文与开源项目主页，集中展示研究工作及其项目主页、论文与代码入口。">
-  <meta name="theme-color" content="#0F172A">
-  <!-- Inline brand favicon: deep ink tile, white Z, amber dot; data URI only, no network request. -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2216%22%20fill=%22%230F172A%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%23F59E0B%22/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- Inline brand favicon (neutral zinc tile, white Z, blue accent dot); data URI only, no network request. -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%2318181B%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%232563EB%22/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="./shared/tokens.css">
+  <link rel="stylesheet" href="./shared/base.css">
+  <script defer src="./shared/theme.js"></script>
+
   <noscript>
     <style>
-      /* !important is required: this noscript block precedes the main stylesheet, whose .lang-switch rule would otherwise win by source order. */
-      .lang-switch { display: none !important; }
+      /* Progressive enhancement: controls that need JavaScript stay hidden without it. !important is required because this noscript block precedes the main stylesheets. */
+      .lang-switch,
+      .theme-switch { display: none !important; }
     </style>
   </noscript>
+
   <style>
-    /* ============ 设计变量：深墨蓝底 + 白色块 + 琥珀高亮，纯平涂 ============ */
-    :root {
-      --ink: #0F172A;
-      --ink-raised: #1E293B;
-      --ink-hover: #334155;
-      --white: #FFFFFF;
-      --mist: #F1F5F9;
-      --slate-300: #CBD5E1;
-      --slate-400: #94A3B8;
-      --slate-600: #475569;
-      --amber: #F59E0B;
-      --amber-light: #FBBF24;
-      --amber-deep: #B45309;
-      --radius-card: 32px;
-      --radius-media: 22px;
-      --radius-pill: 999px;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
-    }
-
-    /* ============ 基础 ============ */
-    *, *::before, *::after { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-      -webkit-text-size-adjust: 100%;
-      color-scheme: dark;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background-color: var(--ink);
-      color: var(--white);
-      font-family: var(--font-sans);
-      font-size: 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-    }
-
-    ::selection { background-color: var(--amber); color: var(--ink); }
-
-    :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; }
-
-    .wrap {
-      width: min(100% - 2.5rem, 1080px);
-      margin-inline: auto;
-    }
-
-    /* 键盘用户可见的跳转链接；默认移出视口 */
-    .skip-link {
-      position: fixed;
-      top: 0.75rem;
-      left: 0.75rem;
-      z-index: 100;
-      padding: 0.7rem 1.1rem;
-      border-radius: 14px;
-      background-color: var(--white);
-      color: var(--ink);
-      font-weight: 700;
-      text-decoration: none;
-      transform: translateY(-200%);
-      transition: transform 0.18s ease;
-    }
-
-    .skip-link:focus { transform: translateY(0); }
-
-    /* 语言切换时文案平滑淡入淡出 */
-    [data-i18n] { transition: opacity 0.15s ease; }
+    /* Homepage-only layout. Colour, radius, typography, buttons, tags, cards and figure frames come from shared/. */
+    [data-i18n] { transition: opacity 150ms ease; }
     body.lang-fading [data-i18n] { opacity: 0; }
 
-    /* ============ 顶栏与语言切换 ============ */
-    .site-header { padding: 1.5rem 0; }
-
-    .header-inner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: var(--white);
-      font-size: 1.125rem;
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      text-decoration: none;
-      border-radius: 16px;
-    }
-
-    .brand-mark {
-      display: inline-grid;
-      place-items: center;
-      width: 2.5rem;
-      height: 2.5rem;
-      border-radius: 14px;
-      background-color: var(--white);
-      color: var(--ink);
-      font-size: 1.2rem;
-      font-weight: 900;
-      line-height: 1;
-      transition: background-color 0.18s ease;
-    }
-
-    .brand:hover .brand-mark { background-color: var(--amber); }
-
-    .brand-name { white-space: nowrap; }
-
-    .lang-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.15rem;
-      flex: none;
-      padding: 0.3rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--ink-raised);
-    }
-
-    .lang-btn {
-      appearance: none;
-      -webkit-appearance: none;
-      margin: 0;
-      border: 0;
-      min-width: 2.9rem;
-      min-height: 2.35rem;
-      padding: 0.4rem 0.85rem;
-      border-radius: var(--radius-pill);
-      background-color: transparent;
-      color: var(--slate-300);
-      font: inherit;
-      font-size: 0.95rem;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      transition: background-color 0.18s ease, color 0.18s ease;
-    }
-
-    .lang-btn:hover { color: var(--white); }
-
-    .lang-btn[aria-pressed="true"] {
-      background-color: var(--amber);
-      color: var(--ink);
-    }
-
-    .lang-btn[aria-pressed="true"]:hover {
-      background-color: var(--amber-light);
-      color: var(--ink);
-    }
-
-    .lang-slash {
-      color: var(--slate-400);
-      font-weight: 600;
-      user-select: none;
-    }
-
-    /* ============ 首屏 ============ */
     .hero {
-      padding-top: clamp(3rem, 8vw, 6.25rem);
-      padding-bottom: clamp(3rem, 7vw, 5.5rem);
-    }
-
-    .hero-mark {
-      display: block;
-      width: 3rem;
-      height: 0.5rem;
-      margin-bottom: 1.75rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--amber);
+      padding-top: clamp(3rem, 7vw, 5.25rem);
+      padding-bottom: clamp(2.5rem, 5vw, 4rem);
+      border-bottom: 1px solid var(--border);
     }
 
     .hero-name {
       margin: 0;
-      color: var(--white);
-      font-size: clamp(2.75rem, 9.5vw, 6.25rem);
-      font-weight: 800;
+      color: var(--text);
+      font-size: clamp(2.75rem, 7vw, 4.75rem);
+      font-weight: 650;
       line-height: 1.02;
-      letter-spacing: -0.04em;
+      letter-spacing: -0.045em;
     }
 
     .hero-tagline {
-      margin: 1.1rem 0 0;
-      color: var(--amber);
-      font-size: clamp(1.35rem, 3.4vw, 2.25rem);
-      font-weight: 700;
-      line-height: 1.3;
+      margin-top: 1rem;
+      color: var(--text-secondary);
+      font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+      font-weight: 500;
+      line-height: 1.35;
       letter-spacing: -0.015em;
       text-wrap: balance;
     }
 
     .hero-intro {
       max-width: 46em;
-      margin: 1.25rem 0 0;
-      color: var(--slate-300);
-      font-size: clamp(1rem, 1.6vw, 1.125rem);
-      line-height: 1.8;
+      margin-top: 1.125rem;
+      color: var(--text-secondary);
+      font-size: clamp(1rem, 1.3vw, 1.0625rem);
+      line-height: 1.75;
       text-wrap: pretty;
     }
 
-    .quick-links {
+    .hero-links {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.875rem;
-      margin-top: 2.25rem;
+      gap: 0.625rem;
+      margin-top: 1.75rem;
     }
 
-    .quick-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 3rem;
-      padding: 0.7rem 1.4rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--white);
-      color: var(--ink);
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.2;
-      text-decoration: none;
-      transition: background-color 0.18s ease, transform 0.18s ease;
+    .publications {
+      padding-top: clamp(2.5rem, 5.5vw, 4rem);
+      padding-bottom: clamp(3rem, 7vw, 5rem);
     }
-
-    .quick-link:hover { background-color: var(--amber); }
-    .quick-link:active { transform: translateY(1px); }
-
-    .quick-arrow,
-    .btn-arrow {
-      font-size: 1.05em;
-      line-height: 1;
-    }
-
-    /* ============ 论文列表 ============ */
-    .publications { padding-bottom: clamp(3.5rem, 8vw, 6rem); }
 
     .section-head {
       display: flex;
       align-items: center;
-      gap: 0.85rem;
-      margin-bottom: 1.75rem;
-    }
-
-    .section-mark {
-      flex: none;
-      width: 0.5rem;
-      height: 1.75rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--amber);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
     }
 
     .section-title {
-      margin: 0;
-      color: var(--white);
-      font-size: clamp(1.6rem, 3vw, 2.1rem);
-      font-weight: 800;
-      line-height: 1.2;
+      flex: none;
+      color: var(--text);
+      font-size: clamp(1.25rem, 2vw, 1.5rem);
+      font-weight: 650;
+      line-height: 1.3;
       letter-spacing: -0.02em;
     }
 
-    /* 多篇论文时卡片自动纵向堆叠，无需新增样式 */
+    .section-head::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: var(--border);
+    }
+
+    /* Several papers stack vertically inside .paper-list; no new CSS is needed per card. */
     .paper-list {
       display: flex;
       flex-direction: column;
-      gap: 2rem;
+      gap: 1.5rem;
     }
 
-    .paper-card {
-      padding: clamp(0.875rem, 2vw, 1.5rem);
-      border-radius: var(--radius-card);
-      background-color: var(--white);
-      color: var(--ink);
+    .paper-card__media {
+      padding: 0.75rem 0.75rem 0;
     }
 
-    /*
-     * frame.png 是 9308 × 4461 的宽幅架构图：容器沿用原图宽高比，
-     * cover + center 保证任何屏宽下居中铺满且不裁掉边缘的模块标注。
-     */
-    .paper-figure {
-      margin: 0;
-      aspect-ratio: 9308 / 4461;
-      overflow: hidden;
-      border-radius: var(--radius-media);
-      background-color: var(--mist);
+    .paper-card__body {
+      padding: 1.25rem 1.5rem 1.5rem;
     }
 
-    .paper-figure img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center;
-    }
-
-    .paper-body {
-      padding: clamp(1.25rem, 2.8vw, 2rem) clamp(0.5rem, 1.8vw, 1.25rem) clamp(0.75rem, 1.6vw, 1.25rem);
-    }
-
-    .venue-tag {
-      display: inline-block;
-      padding: 0.35rem 0.9rem;
-      border-radius: var(--radius-pill);
-      background-color: var(--amber);
-      color: var(--ink);
-      font-size: 0.8125rem;
-      font-weight: 800;
-      line-height: 1.4;
-      letter-spacing: 0.06em;
-    }
-
-    .paper-title {
-      margin: 1rem 0 0.75rem;
-      color: var(--ink);
-      font-size: clamp(1.3rem, 2.5vw, 1.95rem);
-      font-weight: 800;
-      line-height: 1.3;
-      letter-spacing: -0.02em;
+    .paper-card__title {
+      margin: 0.75rem 0 0.625rem;
+      color: var(--text);
+      font-size: clamp(1.25rem, 2.1vw, 1.5rem);
+      font-weight: 650;
+      line-height: 1.35;
+      letter-spacing: -0.018em;
       overflow-wrap: break-word;
       text-wrap: balance;
     }
 
-    .paper-authors {
-      margin: 0;
-      color: var(--slate-600);
-      font-size: clamp(0.95rem, 1.4vw, 1.05rem);
+    .paper-card__authors {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
       line-height: 1.75;
     }
 
-    .paper-actions {
+    .paper-card__actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.6rem;
+      gap: 0.625rem;
+      margin-top: 1.25rem;
     }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      min-height: 2.9rem;
-      padding: 0.7rem 1.5rem;
-      border-radius: var(--radius-pill);
-      font-size: 1rem;
-      font-weight: 700;
-      line-height: 1.2;
-      text-decoration: none;
-      transition: background-color 0.18s ease, transform 0.18s ease;
-    }
-
-    .btn-amber { background-color: var(--amber); color: var(--ink); }
-    .btn-amber:hover { background-color: var(--amber-light); }
-
-    .btn-ink { background-color: var(--ink); color: var(--white); }
-    .btn-ink:hover { background-color: var(--ink-hover); }
-
-    .btn:active { transform: translateY(1px); }
-
-    /* 白色卡片上的键盘焦点用更深的琥珀色，保证对比度 */
-    .paper-card :focus-visible { outline-color: var(--amber-deep); }
-
-    /* ============ 页脚 ============ */
-    .site-footer {
-      padding: 2rem 0 2.75rem;
-      background-color: #0B1220;
-    }
-
-    .footer-inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-
-    .footer-copy {
-      margin: 0;
-      color: var(--slate-400);
-      font-size: 0.9rem;
-    }
-
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.25rem;
-    }
-
-    .footer-links a {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      color: var(--slate-300);
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      transition: color 0.18s ease;
-    }
-
-    .footer-links a:hover { color: var(--amber); }
-
-    /* ============ 响应式与动效降级 ============ */
     @media (max-width: 640px) {
-      .wrap { width: min(100% - 2rem, 1080px); }
-      .site-header { padding: 1rem 0; }
-      .brand-mark { width: 2.25rem; height: 2.25rem; border-radius: 12px; }
-      .paper-card { padding: 0.75rem; border-radius: 24px; }
-      .paper-figure { border-radius: 16px; }
+      .paper-card__media {
+        padding: 0.625rem 0.625rem 0;
+      }
+
+      .paper-card__body {
+        padding: 1rem 1rem 1.125rem;
+      }
     }
 
     @media (max-width: 480px) {
-      .paper-actions { flex-direction: column; align-items: stretch; }
-      .btn { width: 100%; }
-    }
+      .paper-card__actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
 
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      *, *::before, *::after { transition-duration: 0.01ms !important; }
+      .paper-card__actions .btn {
+        width: 100%;
+      }
     }
   </style>
 </head>
@@ -443,101 +188,123 @@
   <a class="skip-link" href="#main" data-i18n="skipLink">跳到主要内容</a>
 
   <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="./">
+    <div class="container header-inner">
+      <a class="brand brand--home" href="./">
         <span class="brand-mark" aria-hidden="true">Z</span>
         <span class="brand-name">Ztqing4Sci</span>
       </a>
 
-      <!-- 语言切换：aria-pressed 由脚本随当前语言同步 -->
-      <div class="lang-switch" role="group" aria-label="语言切换" data-i18n-aria-label="langGroupLabel">
-        <button type="button" class="lang-btn" data-lang="zh" lang="zh-CN" aria-pressed="true">中</button>
-        <span class="lang-slash" aria-hidden="true">/</span>
-        <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      <div class="header-tools">
+        <!-- Language switch: aria-pressed is kept in sync by the i18n script below. -->
+        <div class="lang-switch" role="group" aria-label="语言切换" data-i18n-aria-label="langGroupLabel">
+          <button type="button" class="lang-btn" data-lang="zh" lang="zh-CN" aria-pressed="true">中</button>
+          <span class="lang-slash" aria-hidden="true">/</span>
+          <button type="button" class="lang-btn" data-lang="en" lang="en" aria-pressed="false">EN</button>
+        </div>
+
+        <!-- Three-state theme switch: aria-pressed, palette and title/aria-label are synchronised by shared/theme.js + i18n. -->
+        <div class="theme-switch" role="group" aria-label="主题切换" data-i18n-aria-label="themeGroupLabel">
+          <button type="button" class="theme-btn" data-theme-value="light" aria-pressed="false" title="浅色" aria-label="浅色" data-i18n-title="themeLight" data-i18n-aria-label="themeLight">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="dark" aria-pressed="false" title="深色" aria-label="深色" data-i18n-title="themeDark" data-i18n-aria-label="themeDark">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+          <button type="button" class="theme-btn" data-theme-value="system" aria-pressed="true" title="跟随系统" aria-label="跟随系统" data-i18n-title="themeSystem" data-i18n-aria-label="themeSystem">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <span class="hero-mark" aria-hidden="true"></span>
-      <h1 class="hero-name" id="hero-title">Ztqing4Sci</h1>
-      <p class="hero-tagline" data-i18n="heroTagline">学术论文与开源项目主页</p>
-      <p class="hero-intro" data-i18n="heroIntro">Ztqing4Sci 的学术论文与开源项目主页，集中展示研究工作及其项目主页、论文与代码入口。</p>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 class="hero-name" id="hero-title">Ztqing4Sci</h1>
+        <p class="hero-tagline" data-i18n="heroTagline">学术论文与开源项目主页</p>
+        <p class="hero-intro" data-i18n="heroIntro">Ztqing4Sci 的学术论文与开源项目主页，集中展示研究工作及其项目主页、论文与代码入口。</p>
 
-      <nav class="quick-links" aria-label="快捷链接" data-i18n-aria-label="quickNavLabel">
-        <a class="quick-link" href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="quickGithub">GitHub 组织主页</span>
-          <span class="quick-arrow" aria-hidden="true">↗</span>
-        </a>
-        <a class="quick-link" href="https://ztqing.github.io/" target="_blank" rel="noopener noreferrer">
-          <span data-i18n="quickPersonal">个人主页</span>
-          <span class="quick-arrow" aria-hidden="true">↗</span>
-        </a>
-      </nav>
+        <nav class="hero-links" aria-label="快捷链接" data-i18n-aria-label="quickNavLabel">
+          <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="quickGithub">GitHub 组织主页</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="https://ztqing.github.io/" target="_blank" rel="noopener noreferrer">
+            <span data-i18n="quickPersonal">个人主页</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </nav>
+      </div>
     </section>
 
-    <section class="publications wrap" id="publications" aria-labelledby="publications-title">
-      <div class="section-head">
-        <span class="section-mark" aria-hidden="true"></span>
-        <h2 class="section-title" id="publications-title" data-i18n="pubTitle">论文发表</h2>
-      </div>
+    <section class="publications" id="publications" aria-labelledby="publications-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="publications-title" data-i18n="pubTitle">论文发表</h2>
+        </div>
 
-      <!-- ========================= PAPERS:START ========================= -->
-      <!--
-        论文列表：以后新增论文卡片，从这里开始
-        ------------------------------------------------------------
-        1. 在下方 <div class="paper-list"> 内复制一整块 <article class="paper-card">…</article>。
-        2. 替换卡片内容：会议标签 .venue-tag、标题 .paper-title、作者 .paper-authors、
-           缩略图 <img> 的 src 与 alt，以及三个 <a> 按钮的 href 和文案。
-        3. 站内项目主页与图片使用相对路径，如 ./<venue><year>-<name>/ 与
-           ./<venue><year>-<name>/static/images/xxx.png；外部链接保留
-           target="_blank" rel="noopener noreferrer"。
-        4. 卡片是静态 HTML，不依赖脚本渲染：禁用 JavaScript 时标题、作者与链接仍可访问。
-        5. 需要中英切换的按钮文案写在文字所在的 <span data-i18n="键名"> 上，并在页面底部
-           脚本的 I18N.zh 与 I18N.en 中同时添加该键；论文标题、作者、会议名不随语言变化。
-        6. 样式无需新增：多张 .paper-card 会在 .paper-list 中自动纵向堆叠并保持统一间距。
-      -->
-      <div class="paper-list">
-        <article class="paper-card">
-          <figure class="paper-figure">
-            <img
-              src="./icassp2026-prism/static/images/frame.png"
-              width="9308"
-              height="4461"
-              decoding="async"
-              data-i18n-alt="thumbAlt"
-              alt="PRISM 框架整体架构图，包含 MASA、GLPR 与 MCBM 三个模块">
-          </figure>
-
-          <div class="paper-body">
-            <span class="venue-tag">ICASSP 2026</span>
-            <h3 class="paper-title">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</h3>
-            <p class="paper-authors">Ping Hu*, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao</p>
-
-            <div class="paper-actions">
-              <a class="btn btn-amber" href="./icassp2026-prism/">
-                <span data-i18n="btnProject">项目主页</span>
-                <span class="btn-arrow" aria-hidden="true">→</span>
-              </a>
-              <a class="btn btn-ink" href="https://ieeexplore.ieee.org/document/11462296" target="_blank" rel="noopener noreferrer">
-                <span data-i18n="btnPaper">论文</span>
-                <span class="btn-arrow" aria-hidden="true">↗</span>
-              </a>
-              <a class="btn btn-ink" href="https://github.com/Ztqing4Sci/ICASSP2026-PRISM" target="_blank" rel="noopener noreferrer">
-                <span data-i18n="btnCode">代码</span>
-                <span class="btn-arrow" aria-hidden="true">↗</span>
-              </a>
+        <!-- ========================= PAPERS:START ========================= -->
+        <!--
+          论文列表：以后新增论文卡片，从这里开始
+          ------------------------------------------------------------
+          1. 在下方 <div class="paper-list"> 内复制一整块 <article class="paper-card">…</article>。
+          2. 替换卡片内容：会议标签 .venue-tag、标题 .paper-card__title、作者 .paper-card__authors、
+             缩略图 <img> 的 src 与 alt，以及三个 <a> 按钮的 href 和文案。
+          3. 站内项目主页与图片使用相对路径，如 ./<venue><year>-<name>/ 与
+             ./<venue><year>-<name>/static/images/xxx.png；外部链接保留
+             target="_blank" rel="noopener noreferrer"。
+          4. 卡片是静态 HTML，不依赖脚本渲染：禁用 JavaScript 时标题、作者与链接仍可访问。
+          5. 缩略图放进 .figure-frame（shared/base.css）：浅色为淡底细边，深色自动切换为
+             #F4F4F5 纸底 + 内边距 + 亮度滤镜；图片保持原始比例，不拉伸、不裁掉架构图标注。
+          6. 需要中英切换的按钮文案写在文字所在的 <span data-i18n="键名"> 上，并在页面底部
+             脚本的 I18N.zh 与 I18N.en 中同时添加该键；论文标题、作者、会议名不随语言变化。
+          7. 样式无需新增：多张 .paper-card 会在 .paper-list 中自动纵向堆叠并保持统一间距；
+             主按钮用 .btn-primary，次级按钮用 .btn-secondary，具体颜色与圆角由 shared/ 统一管理。
+        -->
+        <div class="paper-list">
+          <article class="paper-card">
+            <div class="paper-card__media">
+              <figure class="figure-frame">
+                <img
+                  src="./icassp2026-prism/static/images/frame.png"
+                  width="9308"
+                  height="4461"
+                  decoding="async"
+                  data-i18n-alt="thumbAlt"
+                  alt="PRISM 框架整体架构图，包含 MASA、GLPR 与 MCBM 三个模块">
+              </figure>
             </div>
-          </div>
-        </article>
+
+            <div class="paper-card__body">
+              <span class="venue-tag">ICASSP 2026</span>
+              <h3 class="paper-card__title">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</h3>
+              <p class="paper-card__authors">Ping Hu*, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao</p>
+
+              <div class="paper-card__actions">
+                <a class="btn btn-primary" href="./icassp2026-prism/">
+                  <span data-i18n="btnProject">项目主页</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a class="btn btn-secondary" href="https://ieeexplore.ieee.org/document/11462296" target="_blank" rel="noopener noreferrer">
+                  <span data-i18n="btnPaper">论文</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+                <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci/ICASSP2026-PRISM" target="_blank" rel="noopener noreferrer">
+                  <span data-i18n="btnCode">代码</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <!-- ========================== PAPERS:END ========================== -->
       </div>
-      <!-- ========================== PAPERS:END ========================== -->
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="wrap footer-inner">
+    <div class="container footer-inner">
       <p class="footer-copy" data-i18n="footerCopy">© 2026 Ztqing4Sci · 学术论文与开源项目</p>
       <nav class="footer-links" aria-label="页脚链接" data-i18n-aria-label="footerNavLabel">
         <a href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
@@ -550,7 +317,7 @@
     (function () {
       'use strict';
 
-      // ---------- 语言状态与文案字典 ----------
+      // ---------- 语言状态与文案字典（shared/theme.js 单独负责主题，互不干扰） ----------
       const STORAGE_KEY = 'ztqing4sci.lang';
       const DEFAULT_LANG = 'zh';
       const SUPPORTED_LANGS = ['zh', 'en'];
@@ -559,13 +326,18 @@
 
       // 新增可切换文案时，在 zh 与 en 中同时添加同名键，并在 HTML 中使用：
       //   data-i18n="键名"（文本）、data-i18n-alt="键名"（图片 alt）、
-      //   data-i18n-aria-label="键名"（无障碍标签）。
+      //   data-i18n-aria-label="键名"（无障碍标签）、data-i18n-title="键名"（title 提示）。
+      // 主题切换器的标题/无障碍标签也随语言切换，但与主题状态（theme.js）解耦。
       const I18N = {
         zh: {
           pageTitle: 'Ztqing4Sci · 学术论文与开源项目',
           metaDescription: 'Ztqing4Sci 的学术论文与开源项目主页，集中展示研究工作及其项目主页、论文与代码入口。',
           skipLink: '跳到主要内容',
           langGroupLabel: '语言切换',
+          themeGroupLabel: '主题切换',
+          themeLight: '浅色',
+          themeDark: '深色',
+          themeSystem: '跟随系统',
           heroTagline: '学术论文与开源项目主页',
           heroIntro: 'Ztqing4Sci 的学术论文与开源项目主页，集中展示研究工作及其项目主页、论文与代码入口。',
           quickNavLabel: '快捷链接',
@@ -585,6 +357,10 @@
           metaDescription: 'The academic home of Ztqing4Sci: research publications and open-source projects, with links to project pages, papers, and code.',
           skipLink: 'Skip to main content',
           langGroupLabel: 'Language',
+          themeGroupLabel: 'Theme',
+          themeLight: 'Light',
+          themeDark: 'Dark',
+          themeSystem: 'System',
           heroTagline: 'Research Publications & Open-Source Projects',
           heroIntro: 'The academic home of Ztqing4Sci: research publications and open-source projects, with links to project pages, papers, and code.',
           quickNavLabel: 'Quick links',
@@ -606,6 +382,7 @@
       const i18nNodes = document.querySelectorAll('[data-i18n]');
       const i18nAltNodes = document.querySelectorAll('[data-i18n-alt]');
       const i18nAriaLabelNodes = document.querySelectorAll('[data-i18n-aria-label]');
+      const i18nTitleNodes = document.querySelectorAll('[data-i18n-title]');
       const langButtons = document.querySelectorAll('.lang-btn');
       const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -636,7 +413,7 @@
         }
       }
 
-      /** 把指定语言写入 DOM，并同步 html lang、标题、meta、图片 alt 与 aria 状态。 */
+      /** 把指定语言写入 DOM，并同步 html lang、标题、meta、图片 alt、title、aria 标签与按钮状态。 */
       function renderLang(lang) {
         const dict = I18N[lang];
         currentLang = lang;
@@ -666,6 +443,13 @@
           const key = node.dataset.i18nAriaLabel;
           if (Object.prototype.hasOwnProperty.call(dict, key)) {
             node.setAttribute('aria-label', dict[key]);
+          }
+        });
+
+        i18nTitleNodes.forEach(function (node) {
+          const key = node.dataset.i18nTitle;
+          if (Object.prototype.hasOwnProperty.call(dict, key)) {
+            node.setAttribute('title', dict[key]);
           }
         });
 
