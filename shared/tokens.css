@@ -22,9 +22,11 @@
   --text-secondary: #52525B;
   --text-muted: #71717A;
 
-  /* --accent is reserved for inline text links and :focus-visible rings. */
+  /* Accent: links/focus rings; soft/border tints are the paper-venue capsule. */
   --accent: #2563EB;
   --accent-hover: #1D4ED8;
+  --accent-soft: rgba(37, 99, 235, 0.08);
+  --accent-border: rgba(37, 99, 235, 0.22);
 
   /* Neutral solid primary action (ink in Light, paper in Dark). */
   --action-bg: #18181B;
@@ -41,11 +43,9 @@
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Layout: site chrome, paper hero, wide figures and narrow prose. */
+  /* Layout: site chrome and the single academic paper column. */
   --layout-width: 1080px;
-  --paper-width: 960px;
-  --paper-hero-width: 920px;
-  --reading-width: 720px;
+  --paper-width: 840px;
 
   /* Motion: restrained, colour/border/opacity only. */
   --motion-fast: 150ms ease;
@@ -69,6 +69,8 @@
 
   --accent: #60A5FA;
   --accent-hover: #93C5FD;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --accent-border: rgba(96, 165, 250, 0.28);
 
   --action-bg: #F4F4F5;
   --action-fg: #0B0C0F;

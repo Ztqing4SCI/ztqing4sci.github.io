@@ -1,12 +1,11 @@
 /*
- * Ztqing4Sci shared paper template. Load after tokens.css and base.css.
+ * Ztqing4Sci shared paper template (v1.0). Load after tokens.css and base.css.
  * Every paper subpage reuses this file; only paper-specific content and asset
  * paths belong to the page itself.
  *
- * Dual measure: 960px outer container for figures, a 920px centred academic
- * hero, and a 720px prose measure for headings, paragraphs, metrics and BibTeX.
- * Figures live directly in the 960px sections, so they centre on the page
- * without negative margins; everything shrinks to the viewport on small screens.
+ * One academic column: --paper-width (840px) is the single measure shared by
+ * the container, hero, prose, section rules, figures, captions and BibTeX.
+ * On small screens everything shrinks together to the viewport.
  */
 
 .paper-main {
@@ -19,43 +18,95 @@
   margin-inline: auto;
 }
 
-/* ============ Title block ============ */
+.paper-hero,
+.paper-prose,
+.paper-figure {
+  width: 100%;
+  max-width: var(--paper-width);
+  margin-inline: auto;
+}
+
+/* ============ Centred five-layer hero ============ */
 .paper-hero {
-  max-width: var(--paper-hero-width);
-  margin: 0 auto clamp(2rem, 4.5vw, 2.75rem);
+  margin-top: 0;
+  margin-bottom: clamp(2rem, 4.5vw, 2.75rem);
   padding-bottom: clamp(1.75rem, 4vw, 2.25rem);
   border-bottom: 1px solid var(--border);
   text-align: center;
 }
 
+/* Layer 1: one h1, either a two-line title or .paper-title--plain. */
+.paper-title {
+  margin: 0 auto;
+  color: var(--text);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.paper-title__acronym {
+  display: block;
+  color: var(--text);
+  font-size: clamp(2rem, 4vw, 2.65rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+.paper-title__sub {
+  display: block;
+  max-width: 46rem;
+  margin: 0.5rem auto 0;
+  color: var(--text-secondary);
+  font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+/* Pure-title papers without an acronym prefix use this restrained single span. */
+.paper-title--plain {
+  max-width: 46rem;
+  color: var(--text);
+  font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* Layer 2: venue capsule, immediately below the title and above the authors. */
 .paper-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  margin-bottom: 1.125rem;
+  margin: 1rem 0 0;
 }
 
-.paper-title {
-  max-width: 54rem;
-  margin: 0 auto 1.125rem;
-  color: var(--text);
-  font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+.paper-venue {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.85rem;
+  margin-bottom: 1.25rem;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-pill);
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
   font-weight: 600;
-  line-height: 1.28;
-  letter-spacing: -0.02em;
-  overflow-wrap: break-word;
-  text-wrap: balance;
+  letter-spacing: 0.04em;
 }
 
+/* Layer 3: centred flowing author line. */
 .paper-authors {
   margin: 0 auto 0.875rem;
   color: var(--text);
-  font-size: 1.0625rem;
+  font-size: 1rem;
   font-weight: 500;
   line-height: 1.85;
-  text-wrap: pretty;
+  text-wrap: balance;
 }
 
 .paper-authors .author {
@@ -71,44 +122,34 @@
 .paper-authors a {
   color: var(--accent);
   font-weight: 500;
-  text-decoration: underline;
-  text-decoration-color: var(--border-strong);
+  text-decoration: none;
   text-underline-offset: 3px;
 }
 
 .paper-authors a:hover {
   color: var(--accent-hover);
-  text-decoration-color: var(--accent-hover);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
 
-/*
- * Compact centred affiliations. The flex shell centres the list; the single
- * inline-flow child lets long institution names break at word boundaries into
- * 2–3 balanced lines (whole-institution flex items would leave four ragged
- * rows at 920px). Horizontal spacing between entries stays 1.25rem.
- */
+/* Layer 4: whole-institution flex groups; corresponding author gets its own row. */
 .paper-affiliations {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  gap: 0.25rem 1.25rem;
-  max-width: var(--paper-hero-width);
+  gap: 0.2rem 1.25rem;
+  width: 100%;
   margin: 0 auto;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: 0.8125rem;
-  line-height: 1.65;
-  text-wrap: pretty;
-}
-
-.paper-affiliations__flow {
-  display: block;
-  max-width: 100%;
+  line-height: 1.55;
 }
 
 .paper-affiliations .affiliation {
-  display: inline;
-  margin-right: 1.25rem;
+  display: inline-block;
+  max-width: 100%;
 }
 
 .paper-affiliations .affiliation sup {
@@ -117,10 +158,13 @@
 }
 
 .paper-affiliations .paper-corresponding {
-  display: inline;
+  display: block;
+  flex-basis: 100%;
   margin: 0;
-  color: var(--text-secondary);
+  color: var(--text-muted);
   font-size: inherit;
+  line-height: inherit;
+  text-align: center;
   white-space: nowrap;
 }
 
@@ -129,6 +173,7 @@
   font-family: var(--font-mono);
 }
 
+/* Layer 5: centred pill buttons. */
 .paper-links {
   display: flex;
   flex-wrap: wrap;
@@ -149,24 +194,20 @@
   margin-bottom: clamp(2.25rem, 4.5vw, 3rem);
 }
 
+/* The rule spans the same 840px axis as the hero, prose and figures. */
 .paper-section + .paper-section {
   padding-top: clamp(2rem, 4.5vw, 2.75rem);
   border-top: 1px solid var(--border);
 }
 
-/* The narrow, centred measure used by all running text and BibTeX. */
-.paper-prose {
-  max-width: var(--reading-width);
-  margin-inline: auto;
-}
-
 .paper-section h2 {
   margin: 0 0 1rem;
   color: var(--text);
-  font-size: clamp(1.375rem, 2.5vw, 1.625rem);
+  font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  text-align: left;
 }
 
 .paper-section p {
@@ -174,7 +215,10 @@
   color: var(--text-body);
   font-size: 1rem;
   line-height: 1.78;
-  text-wrap: pretty;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  text-justify: inter-word;
 }
 
 .paper-section p:last-child {
@@ -186,83 +230,57 @@
   font-weight: 600;
 }
 
-/* ============ Key results strip ============ */
-.metric-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0 0 1.5rem;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background-color: var(--border);
+/* ============ Minimal three-line table (opt-in) ============ */
+.paper-table-wrap {
+  width: 100%;
+  margin: 1.25rem 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.paper-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 1.5px solid var(--text);
+  border-bottom: 1.5px solid var(--text);
   font-variant-numeric: tabular-nums;
 }
 
-.metric {
-  min-width: 0;
-  padding: 1rem 1rem 0.9375rem;
-  background-color: var(--bg);
+.paper-table th,
+.paper-table td {
+  padding: 0.55rem 0.75rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: center;
+  vertical-align: middle;
 }
 
-.metric__dataset {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.125rem 0.4rem;
+.paper-table th {
+  border-bottom: 1px solid var(--border-strong);
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.45;
-  letter-spacing: -0.01em;
 }
 
-.metric__setting {
-  color: var(--text-secondary);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0;
+.paper-table td {
+  color: var(--text-body);
 }
 
-.metric__values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem 0.875rem;
-  margin: 0.5rem 0 0;
+/* Keep the first label column and the outermost figures flush with the prose. */
+.paper-table th:first-child,
+.paper-table td:first-child {
+  padding-left: 0;
+  text-align: left;
 }
 
-.metric__score {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.0625rem;
-}
-
-.metric__value {
-  color: var(--text);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.metric__label {
-  color: var(--text-secondary);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  line-height: 1.35;
-  white-space: nowrap;
+.paper-table th:last-child,
+.paper-table td:last-child {
+  padding-right: 0;
 }
 
 /* ============ Figures ============ */
 .paper-figure {
-  width: 100%;
-  max-width: var(--paper-width);
-  margin: 1.75rem auto 0;
+  margin-top: 1.75rem;
+  margin-bottom: 0;
 }
 
 /* White sheet from .figure-frame, rounded only here and in the lightbox. */
@@ -271,13 +289,17 @@
 }
 
 .paper-figure figcaption {
-  max-width: var(--reading-width);
-  margin: 0.75rem auto 0;
+  width: 100%;
+  margin: 0.75rem 0 0;
   color: var(--text-secondary);
   font-size: 0.8125rem;
   line-height: 1.65;
   text-align: center;
-  text-wrap: pretty;
+}
+
+.paper-figure figcaption strong {
+  color: var(--text);
+  font-weight: 600;
 }
 
 /* Added by shared/lightbox.js only when the dialog enhancement is available. */
@@ -471,36 +493,140 @@ html.lightbox-open {
   object-fit: contain;
 }
 
+/* ============ Print: clean white paper, black ink, no interface chrome ============ */
+@page {
+  margin: 18mm;
+}
+
+@media print {
+  :root,
+  [data-theme="dark"] {
+    color-scheme: light !important;
+    --bg: #FFFFFF;
+    --bg-subtle: #FFFFFF;
+    --surface: #FFFFFF;
+    --border: #BBBBBB;
+    --border-strong: #777777;
+    --text: #000000;
+    --text-body: #000000;
+    --text-secondary: #222222;
+    --text-muted: #333333;
+    --accent: #000000;
+    --accent-hover: #000000;
+    --accent-soft: #FFFFFF;
+    --accent-border: #555555;
+    --action-bg: #FFFFFF;
+    --action-fg: #000000;
+    --action-hover: #FFFFFF;
+  }
+
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  html.lightbox-open {
+    overflow: visible !important;
+    padding-right: 0 !important;
+  }
+
+  .site-header,
+  .to-top,
+  .copy-bibtex-btn,
+  .skip-link,
+  dialog.lightbox {
+    display: none !important;
+  }
+
+  .paper-main {
+    padding: 0 !important;
+  }
+
+  .paper-container {
+    width: auto;
+    max-width: none;
+    margin-inline: 0;
+  }
+
+  .paper-title,
+  .paper-title__acronym,
+  .paper-title__sub,
+  .paper-title--plain,
+  .paper-authors,
+  .paper-authors a,
+  .paper-section h2,
+  .paper-section p,
+  .paper-table th,
+  .paper-table td {
+    color: #000000 !important;
+  }
+
+  .paper-venue {
+    color: #000000 !important;
+    background: #FFFFFF !important;
+    border-color: #555555 !important;
+  }
+
+  .paper-links .btn {
+    color: #000000 !important;
+    background: #FFFFFF !important;
+    border-color: #000000 !important;
+  }
+
+  /* White figures in both themes: no Dark filter, mat, radius or border noise. */
+  .figure-frame,
+  [data-theme="dark"] .figure-frame {
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    filter: none !important;
+  }
+
+  .figure-frame img {
+    filter: none !important;
+  }
+
+  .paper-figure,
+  .paper-table tr {
+    break-inside: avoid;
+  }
+
+  .paper-section h2 {
+    break-after: avoid;
+  }
+
+  .paper-figure figcaption {
+    color: #222222 !important;
+  }
+
+  .paper-table-wrap {
+    overflow: visible !important;
+  }
+
+  .bibtex-code {
+    overflow: visible !important;
+    border: 1px solid #999999 !important;
+    border-radius: 4px;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere;
+    font-size: 0.75rem;
+    line-height: 1.6;
+  }
+}
+
 /* ============ Small screens ============ */
 @media (max-width: 600px) {
   .paper-container {
     width: calc(100% - 2rem);
   }
 
-  .paper-title {
-    line-height: 1.3;
-  }
-
-  .paper-authors {
-    font-size: 0.9375rem;
-    line-height: 1.85;
-  }
-
   .paper-section p {
     font-size: 0.96875rem;
     line-height: 1.78;
-  }
-
-  .metric-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .metric {
-    padding: 0.875rem 0.875rem 0.8125rem;
-  }
-
-  .metric__values {
-    gap: 0.375rem 0.75rem;
   }
 
   .bibtex-code {
@@ -511,15 +637,5 @@ html.lightbox-open {
   .to-top {
     right: 1rem;
     bottom: 1rem;
-  }
-}
-
-@media (max-width: 360px) {
-  .metric {
-    padding: 0.75rem 0.6875rem;
-  }
-
-  .metric__value {
-    font-size: 1.0625rem;
   }
 }

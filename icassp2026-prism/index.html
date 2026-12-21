@@ -84,15 +84,16 @@
   <script defer src="../shared/lightbox.js"></script>
 </head>
 
-<body>
+<body id="top">
   <!--
     Standard paper subpage template.
     Reuse: ../shared/tokens.css, ../shared/base.css, ../shared/paper.css,
     ../shared/theme.js and ../shared/lightbox.js (plus the zero-FOUC inline
     boot above). Copy this directory to ../<venue><year>-<name>/ and replace
     the paper content and the static/images/ assets; keep the shared
-    head/header/footer structure. Layout measures: 920px hero, 720px prose,
-    960px figures. Paper figures need no dialog markup; lightbox.js creates it.
+    head/header/footer structure. One 840px column carries the five-layer hero,
+    prose, figures and BibTeX. Paper figures need no dialog markup; lightbox.js
+    creates it lazily. The footer is the same minimal shell as the homepage.
   -->
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -117,11 +118,14 @@
   <main id="main" class="paper-main">
     <div class="paper-container">
       <section class="paper-hero" aria-labelledby="paper-title">
-        <div class="paper-meta">
-          <span class="venue-tag">ICASSP 2026</span>
-        </div>
+        <h1 class="paper-title" id="paper-title">
+          <span class="paper-title__acronym">PRISM</span>
+          <span class="paper-title__sub">Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</span>
+        </h1>
 
-        <h1 class="paper-title" id="paper-title">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</h1>
+        <div class="paper-meta">
+          <span class="paper-venue">ICASSP 2026</span>
+        </div>
 
         <p class="paper-authors">
           <span class="author">Ping Hu<sup>1,2*</sup></span>,
@@ -134,14 +138,12 @@
         </p>
 
         <p class="paper-affiliations">
-          <span class="paper-affiliations__flow">
-            <span class="affiliation"><sup>1</sup>School of Computer Science and Technology, Xinjiang University, Xinjiang, China</span>
-            <span class="affiliation"><sup>2</sup>Joint International Research Laboratory of Silk Road Multilingual Cognitive Computing, Xinjiang, China</span>
-            <span class="affiliation"><sup>3</sup>School of Artificial Intelligence, Optics and Electronics, Northwestern Polytechnical University, China</span>
-            <span class="affiliation"><sup>4</sup>Institute of Artificial Intelligence, China Telecom, China</span>
-            <span class="affiliation"><sup>5</sup>GigaAI, China</span>
-            <span class="paper-corresponding"><sup>*</sup>Corresponding Author</span>
-          </span>
+          <span class="affiliation"><sup>1</sup>School of Computer Science and Technology, Xinjiang University, Xinjiang, China</span>
+          <span class="affiliation"><sup>2</sup>Joint International Research Laboratory of Silk Road Multilingual Cognitive Computing, Xinjiang, China</span>
+          <span class="affiliation"><sup>3</sup>School of Artificial Intelligence, Optics and Electronics, Northwestern Polytechnical University, China</span>
+          <span class="affiliation"><sup>4</sup>Institute of Artificial Intelligence, China Telecom, China</span>
+          <span class="affiliation"><sup>5</sup>GigaAI, China</span>
+          <span class="paper-corresponding"><sup>*</sup>Corresponding Author</span>
         </p>
 
         <div class="paper-links">
@@ -179,7 +181,7 @@
             <img src="static/images/question.webp" width="2000" height="1497" loading="lazy"
               alt="Motivation and challenge of visible-infrared group re-identification">
           </div>
-          <figcaption>Challenge illustration: cross-modality discrepancy leads to scattered distributions and
+          <figcaption><strong>Figure 1.</strong> Challenge illustration: cross-modality discrepancy leads to scattered distributions and
             unreliable group-level matching.</figcaption>
         </figure>
       </section>
@@ -207,7 +209,7 @@
             <img src="static/images/frame.webp" width="2000" height="959" loading="lazy"
               alt="Overall architecture of PRISM with MASA, GLPR and MCBM">
           </div>
-          <figcaption>Overall architecture of PRISM: MASA for semantic alignment, GLPR for propagation refinement,
+          <figcaption><strong>Figure 2.</strong> Overall architecture of PRISM: MASA for semantic alignment, GLPR for propagation refinement,
             and MCBM for robust group matching.</figcaption>
         </figure>
       </section>
@@ -215,37 +217,6 @@
       <section class="paper-section" aria-labelledby="results-title">
         <div class="paper-prose">
           <h2 id="results-title">Experimental Results</h2>
-
-          <dl class="metric-grid">
-            <div class="metric">
-              <dt class="metric__dataset">CM-Group</dt>
-              <dd class="metric__values">
-                <span class="metric__score"><span class="metric__value">80.4%</span><span class="metric__label">Rank-1</span></span>
-                <span class="metric__score"><span class="metric__value">81.7%</span><span class="metric__label">mAP</span></span>
-              </dd>
-            </div>
-            <div class="metric">
-              <dt class="metric__dataset">SYSU-MM01 <span class="metric__setting">All-Search</span></dt>
-              <dd class="metric__values">
-                <span class="metric__score"><span class="metric__value">91.0%</span><span class="metric__label">Rank-1</span></span>
-                <span class="metric__score"><span class="metric__value">91.4%</span><span class="metric__label">mAP</span></span>
-              </dd>
-            </div>
-            <div class="metric">
-              <dt class="metric__dataset">RegDB <span class="metric__setting">IR-to-VIS</span></dt>
-              <dd class="metric__values">
-                <span class="metric__score"><span class="metric__value">97.5%</span><span class="metric__label">Rank-1</span></span>
-                <span class="metric__score"><span class="metric__value">97.5%</span><span class="metric__label">mAP</span></span>
-              </dd>
-            </div>
-            <div class="metric">
-              <dt class="metric__dataset">LLCM <span class="metric__setting">IR-to-VIS</span></dt>
-              <dd class="metric__values">
-                <span class="metric__score"><span class="metric__value">75.5%</span><span class="metric__label">Rank-1</span></span>
-                <span class="metric__score"><span class="metric__value">75.3%</span><span class="metric__label">mAP</span></span>
-              </dd>
-            </div>
-          </dl>
 
           <p>
             On CM-Group, PRISM achieves <strong>80.4% Rank-1</strong> and <strong>81.7% mAP</strong>, significantly
@@ -265,7 +236,7 @@
             <img src="static/images/visual.webp" width="2000" height="899" loading="lazy"
               alt="Distance distribution and t-SNE visualization comparisons">
           </div>
-          <figcaption>Feature distribution visualization: PRISM increases class separability and improves cluster
+          <figcaption><strong>Figure 3.</strong> Feature distribution visualization: PRISM increases class separability and improves cluster
             compactness across modalities.</figcaption>
         </figure>
       </section>
@@ -281,11 +252,11 @@
             <span class="visually-hidden" id="copy-status" role="status" aria-live="polite"></span>
           </div>
           <pre class="bibtex-code" id="bibtex-code"><code>@InProceedings{Hu2026PRISM,
-      author={Hu, Ping and Zhu, Tongqing and Han, Lianjin and Wu, Junhang and Zhao, Kai and Zhu, Zheng and Zhao, Jian},
-      booktitle={ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
-      title={PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification},
-      year={2026},
-      pages={9727-9731}
+  author={Hu, Ping and Zhu, Tongqing and Han, Lianjin and Wu, Junhang and Zhao, Kai and Zhu, Zheng and Zhao, Jian},
+  booktitle={ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP)},
+  title={PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification},
+  year={2026},
+  pages={9727-9731}
 }</code></pre>
         </div>
       </section>
@@ -293,15 +264,13 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <p class="footer-credit">
-        This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a>
-        which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener noreferrer">Nerfies</a>
-        project page. You are free to borrow the source code of this website, we just ask that you link back to this
-        page in the footer. <br>
-        This website is licensed under a <a rel="license noopener noreferrer" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
-        Commons Attribution-ShareAlike 4.0 International License</a>.
-      </p>
+    <div class="container footer-inner">
+      <p class="footer-copy">© 2026 Ztqing4Sci</p>
+      <nav class="footer-links" aria-label="Footer links">
+        <a href="../">All Publications</a>
+        <a href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#top">Back to top</a>
+      </nav>
     </div>
   </footer>
 

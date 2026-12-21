@@ -18,9 +18,14 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 4.5rem;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+}
+
+section[id],
+h2[id],
+main[id] {
+  scroll-margin-top: 5rem;
 }
 
 body {
@@ -414,28 +419,6 @@ a:hover {
 
 .footer-links a:hover {
   color: var(--text);
-}
-
-.footer-credit {
-  max-width: var(--reading-width);
-  margin: 0 auto;
-  color: var(--text-secondary);
-  font-size: 0.8125rem;
-  line-height: 1.8;
-  text-align: center;
-}
-
-.footer-credit a {
-  color: var(--accent);
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-underline-offset: 3px;
-  transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
-}
-
-.footer-credit a:hover {
-  color: var(--accent-hover);
-  text-decoration-color: currentColor;
 }
 
 /* ============ Responsive chrome ============ */
