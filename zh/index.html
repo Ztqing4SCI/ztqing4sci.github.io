@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Declared before the boot script so the browser can colour the address bar on the first frame. -->
+  <meta name="theme-color" content="#FFFFFF">
+
+  <!-- Zero-FOUC theme boot: meta theme-color first, then this synchronous script before any stylesheet. Keep parsing rules in sync with shared/theme.js. -->
+  <script>
+    (function () {
+      var preference = 'system';
+      try {
+        var stored = window.localStorage.getItem('ztqing4sci.theme');
+        if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored;
+      } catch (error) {
+        /* Storage unavailable: stay with system. */
+      }
+      var resolved = preference;
+      try {
+        if (preference === 'system') {
+          resolved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        var root = document.documentElement;
+        root.setAttribute('data-theme', resolved);
+        root.setAttribute('data-theme-preference', preference);
+        root.style.colorScheme = resolved;
+        var themeColorMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeColorMeta) {
+          themeColorMeta.setAttribute('content', resolved === 'dark' ? '#0B0C0F' : '#FFFFFF');
+        }
+      } catch (error) {
+        /* Keep the light defaults if the environment rejects DOM access. */
+      }
+    })();
+  </script>
+
+  <title>Ztqing4Sci · 计算机视觉与人工智能研究</title>
+  <meta name="description" content="聚焦计算机视觉与人工智能研究，开放论文、代码与实验资源。">
+  <link rel="canonical" href="https://ztqing4sci.github.io/zh/">
+  <link rel="alternate" hreflang="en" href="https://ztqing4sci.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://ztqing4sci.github.io/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://ztqing4sci.github.io/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ztqing4Sci">
+  <meta property="og:locale" content="zh_CN">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="Ztqing4Sci · 计算机视觉与人工智能研究">
+  <meta property="og:description" content="聚焦计算机视觉与人工智能研究，开放论文、代码与实验资源。">
+  <meta property="og:url" content="https://ztqing4sci.github.io/zh/">
+  <meta property="og:image" content="https://ztqing4sci.github.io/icassp2026-prism/static/images/og-preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="575">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ztqing4Sci · 计算机视觉与人工智能研究">
+  <meta name="twitter:description" content="聚焦计算机视觉与人工智能研究，开放论文、代码与实验资源。">
+  <meta name="twitter:image" content="https://ztqing4sci.github.io/icassp2026-prism/static/images/og-preview.jpg">
+
+  <!-- Inline brand favicon (neutral zinc tile, white Z, silver dot); data URI only, no network request. -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%2318181B%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%23A1A1AA%22/%3E%3C/svg%3E">
+
+  <link rel="stylesheet" href="../shared/tokens.css">
+  <link rel="stylesheet" href="../shared/base.css">
+  <script defer src="../shared/theme.js"></script>
+
+  <noscript>
+    <style>
+      /* Progressive enhancement: only controls that need JavaScript are hidden. The language switch is a plain static link, so it stays visible. */
+      .theme-toggle { display: none !important; }
+    </style>
+  </noscript>
+
+  <style>
+    /* Homepage-only layout. Colour, radius, typography, buttons, badges, section
+       headings and the horizontal paper cards come from shared/. */
+    .hero {
+      padding-top: clamp(2.25rem, 5vw, 3.5rem);
+      padding-bottom: clamp(1.75rem, 4vw, 2.5rem);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .hero-name {
+      margin: 0;
+      color: var(--text);
+      font-size: clamp(2.25rem, 5.4vw, 3.5rem);
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    .hero-intro {
+      max-width: 38rem;
+      margin: 0.875rem auto 0;
+      color: var(--text-body);
+      font-size: clamp(1rem, 1.3vw, 1.0625rem);
+      line-height: 1.7;
+      text-wrap: balance;
+    }
+
+    .hero-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1.375rem;
+    }
+
+    .hero-links .btn {
+      min-height: 2.125rem;
+      padding: 0.4rem 0.75rem;
+      font-size: 0.8125rem;
+    }
+
+    .publications {
+      padding-top: clamp(2rem, 4.5vw, 3.25rem);
+      padding-bottom: clamp(2.5rem, 6vw, 4rem);
+    }
+  </style>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main">跳到主要内容</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand brand--home" href="./">
+        <span class="brand-mark" aria-hidden="true">Z</span>
+        <span class="brand-name">Ztqing4Sci</span>
+      </a>
+
+      <div class="header-tools">
+        <!-- Static language route: the URL is the state, no script or storage involved. It names the language it switches to. -->
+        <a class="lang-toggle" href="/" hreflang="en" lang="en" title="切换为英文">EN</a>
+
+        <!-- One icon button: system → light → dark → system. theme.js updates the icon, title and aria-label. -->
+        <button type="button" class="theme-toggle" data-theme-preference="system" title="主题：跟随系统（点击切换）" aria-label="主题：跟随系统（点击切换）">
+          <svg class="icon" data-theme-icon="system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+          <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+          <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container">
+        <h1 class="hero-name" id="hero-title">Ztqing4Sci</h1>
+        <p class="hero-intro">聚焦计算机视觉与人工智能研究，开放论文、代码与实验资源。</p>
+
+        <nav class="hero-links" aria-label="快捷链接">
+          <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">
+            <span>GitHub 组织主页</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+          <a class="btn btn-secondary" href="https://ztqing.github.io/zh/" target="_blank" rel="noopener noreferrer">
+            <span>个人主页</span>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="publications" id="publications" aria-labelledby="publications-title">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="publications-title">论文发表</h2>
+        </div>
+
+        <!-- ========================= PAPERS:START ========================= -->
+        <!--
+          论文列表：以后新增论文卡片，从这里开始
+          ------------------------------------------------------------
+          1. 在下方 <div class="paper-list"> 内复制一整块 <article class="paper-card">…</article>。
+          2. 替换卡片内容：会议徽标 .venue-tag、标题 .paper-card__title 内文字、作者 .paper-card__authors、
+             缩略图 <img> 的 src/width/height/alt（属性为导出 WebP 的实际宽高），以及三个 <a> 按钮的 href 和中文文案。
+          3. 缩略图链接只包住 figure/img，标题链接放在 h3 内，底部按钮各自独立——不嵌套 <a>。
+          4. 站内项目主页与图片使用相对本页的路径，如 ../<venue><year>-<name>/；外部链接保留
+             target="_blank" rel="noopener noreferrer"。
+          5. 卡片是静态 HTML，不依赖脚本渲染：禁用 JavaScript 时标题、作者与链接仍可访问。
+             本页是独立的中文静态页，没有前端文案字典或替换脚本；新增论文时请同步在根目录英文页 index.html
+             （使用 ./ 相对路径）添加对应的英文卡片，中英文各自维护静态文案。
+          6. 卡片是横向左右图文布局：左侧白色图区占 39%，右侧文字占 61%；≤640px 自动折为上下。
+             只给第一篇论文的缩略图保留 fetchpriority 高优先级提示。论文标题、作者、会议名保持英文原文。
+        -->
+        <div class="paper-list">
+          <article class="paper-card">
+            <div class="paper-card__media">
+              <a class="paper-card__media-link" href="../icassp2026-prism/">
+                <figure class="figure-frame">
+                  <img
+                    src="../icassp2026-prism/static/images/frame.webp"
+                    width="2000"
+                    height="959"
+                    decoding="async"
+                    fetchpriority="high"
+                    alt="PRISM 框架整体架构图，包含 MASA、GLPR 与 MCBM 三个模块">
+                </figure>
+              </a>
+            </div>
+
+            <div class="paper-card__body">
+              <span class="venue-tag" lang="en">ICASSP 2026</span>
+              <h3 class="paper-card__title" lang="en"><a href="../icassp2026-prism/">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</a></h3>
+              <p class="paper-card__authors" lang="en">Ping Hu*, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao</p>
+
+              <div class="paper-card__actions">
+                <a class="btn btn-primary" href="../icassp2026-prism/">
+                  <span>项目主页</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <a class="btn btn-secondary" href="https://ieeexplore.ieee.org/document/11462296" target="_blank" rel="noopener noreferrer">
+                  <span>论文</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+                <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci/ICASSP2026-PRISM" target="_blank" rel="noopener noreferrer">
+                  <span>代码</span>
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+        <!-- ========================== PAPERS:END ========================== -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p class="footer-copy">© 2026 Ztqing4Sci · 计算机视觉与人工智能研究</p>
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+        <a href="#top">返回顶部</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

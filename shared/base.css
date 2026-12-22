@@ -1,7 +1,8 @@
 /*
  * Ztqing4Sci shared base: reset, focus & skip link, sticky site header/footer,
- * ghost language toggle, single icon theme toggle, restrained neutral buttons,
- * venue tags, paper cards and the white research-figure frame.
+ * ghost language link, single icon theme toggle, restrained neutral buttons,
+ * venue badges, section headings, horizontal paper cards and the white
+ * research-figure frame.
  * Load after shared/tokens.css on every page.
  */
 
@@ -225,7 +226,7 @@ a:hover {
   flex: none;
 }
 
-/* Homepage-only ghost button that names the language it will switch to. */
+/* Homepage-only ghost link (or button) that names the language it will switch to. */
 .lang-toggle,
 .theme-toggle {
   display: inline-flex;
@@ -242,6 +243,7 @@ a:hover {
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1;
+  text-decoration: none;
   cursor: pointer;
   transition: color var(--motion-fast), background-color var(--motion-fast);
 }
@@ -316,32 +318,54 @@ a:hover {
   color: var(--text);
 }
 
-/* ============ Venue tag ============ */
-.venue-tag {
+/* ============ Section heading with trailing hairline ============ */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.section-title {
+  flex: none;
+  color: var(--text);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.section-head::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border);
+}
+
+/* ============ Venue badges ============ */
+/*
+ * One badge language for the whole site: the homepage .venue-tag and the paper
+ * page .paper-venue share geometry, tint and type. Only the font size differs
+ * (0.75rem on homepages; paper.css steps the eyebrow up to 0.8125rem), together
+ * with placement. Buttons never borrow this pill radius.
+ */
+.venue-tag,
+.paper-venue {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid var(--border);
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--accent-border);
   border-radius: var(--radius-pill);
-  background-color: var(--bg-subtle);
-  color: var(--text-secondary);
+  background-color: var(--accent-soft);
+  color: var(--accent);
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
-  line-height: 1.5;
-  letter-spacing: 0.045em;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-}
-
-/* ============ Paper card shell ============ */
-.paper-card {
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  color: var(--text);
 }
 
 /* ============ Research figures ============ */
@@ -376,6 +400,135 @@ a:hover {
   padding: 14px;
   background-color: #FFFFFF;
   filter: brightness(0.92) contrast(1.02);
+}
+
+/* ============ Paper cards (organization homepages) ============ */
+/*
+ * Horizontal card: a white figure sheet on the left (39%) and text on the
+ * right (61%). The card stacks image-over-text at 640px and below. Cards are
+ * static HTML; several papers simply stack inside .paper-list.
+ */
+.paper-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.paper-card {
+  display: grid;
+  grid-template-columns: 39% minmax(0, 1fr);
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.paper-card__media {
+  display: flex;
+  min-width: 0;
+  border-right: 1px solid var(--border);
+  background-color: #FFFFFF;
+}
+
+/* The whole left column is one white sheet, dimmed as a unit in Dark. */
+[data-theme="dark"] .paper-card__media {
+  filter: brightness(0.92) contrast(1.02);
+}
+
+.paper-card__media-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.paper-card__media-link:hover {
+  color: inherit;
+}
+
+/* The sheet colour is owned by .paper-card__media, so the inner frame is transparent. */
+.paper-card__media .figure-frame,
+[data-theme="dark"] .paper-card__media .figure-frame {
+  width: 100%;
+  background-color: transparent;
+  filter: none;
+}
+
+.paper-card__media-link .figure-frame {
+  transition: opacity var(--motion-fast);
+}
+
+.paper-card__media-link:hover .figure-frame {
+  opacity: 0.94;
+}
+
+/* Keep the ring inside the card's rounded, overflow-hidden edge. */
+.paper-card__media-link:focus-visible {
+  outline-offset: -2px;
+}
+
+.paper-card__body {
+  min-width: 0;
+  padding: 1.5rem 1.75rem;
+}
+
+.paper-card__title {
+  margin: 0.75rem 0 0.625rem;
+  color: var(--text);
+  font-size: clamp(1.25rem, 2.1vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.018em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.paper-card__title a {
+  color: var(--text);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
+}
+
+.paper-card__title a:hover {
+  color: var(--text);
+  text-decoration-color: currentColor;
+}
+
+.paper-card__authors {
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.75;
+}
+
+/* Actions always stay in a wrapping horizontal row — never a full-width stack. */
+.paper-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .paper-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .paper-card__media {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .paper-card__body {
+    padding: 1rem 1rem 1.125rem;
+  }
 }
 
 /* ============ Shared footer ============ */
@@ -464,6 +617,15 @@ a:hover {
   .brand--home .brand-name {
     display: none;
   }
+}
+
+/* ============ CJK heading tracking ============ */
+/* Chinese display headings take gentler negative tracking than Latin ones.
+   html[lang] gives these rules enough specificity to override component defaults. */
+html[lang="zh-CN"] .hero-name,
+html[lang="zh-CN"] .section-title,
+html[lang="zh-CN"] .paper-title {
+  letter-spacing: -0.01em;
 }
 
 /* ============ Motion preferences ============ */

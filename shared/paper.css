@@ -26,7 +26,10 @@
   margin-inline: auto;
 }
 
-/* ============ Centred five-layer hero ============ */
+/* ============ Centred five-layer hero ============
+ * Top to bottom: venue eyebrow → full single-level title → authors →
+ * affiliations → paper links. All five share the same centred axis.
+ */
 .paper-hero {
   margin-top: 0;
   margin-bottom: clamp(2rem, 4.5vw, 2.75rem);
@@ -35,68 +38,36 @@
   text-align: center;
 }
 
-/* Layer 1: one h1, either a two-line title or .paper-title--plain. */
+/* Layer 2: one full paper title in a single colour and weight — the acronym
+ * is never split into a separate display line or grey subtitle. */
 .paper-title {
+  max-width: 46rem;
   margin: 0 auto;
   color: var(--text);
-  text-align: center;
-  overflow-wrap: break-word;
-}
-
-.paper-title__acronym {
-  display: block;
-  color: var(--text);
-  font-size: clamp(2rem, 4vw, 2.65rem);
-  font-weight: 700;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-}
-
-.paper-title__sub {
-  display: block;
-  max-width: 46rem;
-  margin: 0.5rem auto 0;
-  color: var(--text-secondary);
-  font-size: clamp(1.0625rem, 1.8vw, 1.25rem);
-  font-weight: 500;
-  line-height: 1.4;
-  text-wrap: balance;
-}
-
-/* Pure-title papers without an acronym prefix use this restrained single span. */
-.paper-title--plain {
-  max-width: 46rem;
-  color: var(--text);
-  font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+  font-size: clamp(1.625rem, 3vw, 2.125rem);
   font-weight: 600;
   line-height: 1.28;
   letter-spacing: -0.02em;
+  text-align: center;
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
-/* Layer 2: venue capsule, immediately below the title and above the authors. */
+/* Layer 1: venue eyebrow directly above the h1. Geometry, tint and type come
+ * from the shared .paper-venue badge group in base.css; the paper page only
+ * uses the larger eyebrow size and reserves the gap below it. */
 .paper-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  margin: 1rem 0 0;
+  margin: 0;
 }
 
 .paper-venue {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.3rem 0.85rem;
-  margin-bottom: 1.25rem;
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-pill);
-  color: var(--accent);
-  background-color: var(--accent-soft);
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  margin-bottom: 0.875rem;
+  font-size: 0.8125rem;
 }
 
 /* Layer 3: centred flowing author line. */
@@ -173,7 +144,8 @@
   font-family: var(--font-mono);
 }
 
-/* Layer 5: centred pill buttons. */
+/* Layer 5: centred buttons. Radius is always the 8px --radius-sm from .btn;
+ * this paper variant only sizes the control. */
 .paper-links {
   display: flex;
   flex-wrap: wrap;
@@ -186,7 +158,7 @@
 .paper-links .btn {
   min-height: 2.375rem;
   padding: 0.55rem 1.25rem;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
 }
 
 /* ============ Reading sections ============ */
@@ -421,7 +393,7 @@ html.lightbox-open {
   border: 0;
   border-radius: 0;
   background-color: transparent;
-  color: var(--text);
+  color: var(--overlay-text);
 }
 
 .lightbox[open] {
@@ -432,7 +404,7 @@ html.lightbox-open {
 }
 
 .lightbox::backdrop {
-  background-color: rgba(9, 9, 11, 0.82);
+  background-color: var(--overlay-scrim);
 }
 
 .lightbox__close {
@@ -465,11 +437,15 @@ html.lightbox-open {
 
 .lightbox__panel {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   width: 100%;
   max-width: 1800px;
   min-width: 0;
+  /* Auto margins centre the panel while still letting the dialog scroll from
+     the top if a very short viewport cannot fit the figure and its caption. */
+  margin: auto;
 }
 
 /*
@@ -487,10 +463,33 @@ html.lightbox-open {
   width: auto;
   height: auto;
   max-width: 100%;
-  max-height: calc(100vh - 6.5rem);
-  max-height: calc(100dvh - 6.5rem);
+  max-height: calc(100vh - 7.75rem);
+  /* lightbox.js measures the visible caption + its 14px top gap into
+     --lightbox-caption-height so the caption below is never pushed off-screen. */
+  max-height: calc(100dvh - 7.75rem - var(--lightbox-caption-height, 0px));
   margin: 0 auto;
   object-fit: contain;
+}
+
+/* Caption mirrored from the clicked figure's <figcaption> by lightbox.js.
+ * The scrim is dark in both palettes, so the ink is fixed light and readable
+ * in Light, Dark, phones and desktops alike. */
+.lightbox__caption {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0.875rem auto 0;
+  color: var(--overlay-text);
+  font-size: 0.875rem;
+  line-height: 1.65;
+  text-align: center;
+  overflow-wrap: break-word;
+  hyphens: none;
+  -webkit-hyphens: none;
+}
+
+.lightbox__caption strong {
+  color: var(--overlay-text-strong);
+  font-weight: 600;
 }
 
 /* ============ Print: clean white paper, black ink, no interface chrome ============ */
@@ -550,9 +549,6 @@ html.lightbox-open {
   }
 
   .paper-title,
-  .paper-title__acronym,
-  .paper-title__sub,
-  .paper-title--plain,
   .paper-authors,
   .paper-authors a,
   .paper-section h2,
@@ -627,6 +623,11 @@ html.lightbox-open {
   .paper-section p {
     font-size: 0.96875rem;
     line-height: 1.78;
+    /* Justified English paragraphs open word gaps on narrow screens; switch
+       phones to ragged-right text without hyphenation. */
+    text-align: left;
+    hyphens: none;
+    -webkit-hyphens: none;
   }
 
   .bibtex-code {

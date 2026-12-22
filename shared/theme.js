@@ -7,12 +7,10 @@
  * - Syncs <html data-theme>, <html data-theme-preference>, style.colorScheme,
  *   <meta name="theme-color">, the single .theme-toggle icon, title and
  *   aria-label.
- * - Labels are owned here, never by a page script: theme.js derives them from
- *   the document language on every render. After the homepage language script
- *   changes <html lang>/data-lang it calls window.Ztqing4SciTheme.refreshLabels(),
- *   so the two scripts cannot overwrite each other with stale state. The page
- *   has no dependency on theme.js at parse time (it is deferred); the public
- *   API is simply unavailable until then, and theme.js paints the initial labels.
+ * - Labels are owned here and derived from the static document language:
+ *   <html lang="zh-CN"> pages get Chinese labels, every other page English.
+ *   Each page also ships the matching initial title/aria-label in its markup,
+ *   so the control is labelled correctly before this deferred script runs.
  * - Every render dispatches 'ztqing4sci:themechange' on <html> with
  *   { preference, resolved } for passive observers.
  * - Same parsing rules as the inline zero-FOUC boot script in each page head.
@@ -79,9 +77,8 @@
     return mediaQuery && mediaQuery.matches ? 'dark' : 'light';
   }
 
-  /** The homepage writes data-lang; other pages inherit their language from <html lang>. */
+  /** Labels follow the static document language declared on <html>. */
   function isChineseUI() {
-    if (root.dataset.lang) return root.dataset.lang === 'zh';
     return /^zh/i.test(root.lang || '');
   }
 
@@ -169,17 +166,13 @@
     });
   });
 
-  // Small public interface: read state and let the homepage language script
-  // request a label refresh after it has committed a new language to <html>.
+  // Small read-only public interface for passive callers.
   window.Ztqing4SciTheme = Object.freeze({
     getPreference: function () {
       return preference;
     },
     getResolvedTheme: function () {
       return resolveTheme(preference);
-    },
-    refreshLabels: function () {
-      renderLabels(preference);
     }
   });
 

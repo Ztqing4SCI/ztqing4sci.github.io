@@ -5,14 +5,23 @@
  *   (role="button", tabindex="0") and opens on click, Enter or Space.
  * - The native <dialog> is created lazily on the first open and promoted to
  *   the top layer with showModal(), so the page behind it is inert.
+ * - Every open copies the clicked image's current src and alt into the
+ *   enlarged <img> and mirrors the <figcaption> of the <figure> wrapping the
+ *   trigger into .lightbox__caption below the image. Caption markup is copied
+ *   as static HTML so <strong>Figure N.</strong> keeps its visual weight; the
+ *   caption is rewritten on every open and hidden when the figure has none.
+ * - --lightbox-caption-height reserves the measured caption height plus its
+ *   top gap, so the image and caption fit the viewport together on phones and
+ *   desktops. A ResizeObserver refreshes that reservation when the caption
+ *   rewraps (for example after an orientation change).
  * - Close paths: the close button, any click outside the enlarged frame and
  *   close button (panel side bands and dialog padding included), and Escape.
+ *   The caption is content, so clicking it does not dismiss the dialog.
  * - Button/background/Escape closures release the scroll lock synchronously;
  *   the async native close event remains as an idempotent fallback.
  * - While open the page is scroll-locked with a scrollbar-width compensation;
  *   focus moves to the close button and returns to the originating image on close.
- * - The enlarged <img> reuses the image's current src and alt. Without this
- *   script the inline figure is untouched and remains ordinary page content.
+ * - Without this script the inline figures are untouched ordinary page content.
  */
 (function () {
   'use strict';
@@ -26,11 +35,15 @@
 
   var root = document.documentElement;
   var CLOSE_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  // Matches .lightbox__caption's margin-top in shared/paper.css.
+  var CAPTION_GAP_PX = 14;
 
   var dialog = null;
   var dialogImage = null;
+  var dialogCaption = null;
   var closeButton = null;
   var lastTrigger = null;
+  var captionObserver = null;
 
   /** Lazily create the single shared modal and wire its close paths. */
   function createDialog() {
@@ -56,19 +69,26 @@
     image.decoding = 'async';
     image.alt = '';
 
+    // Empty and hidden until a figure with a caption opens the dialog.
+    var caption = document.createElement('p');
+    caption.className = 'lightbox__caption';
+    caption.id = 'lightbox-caption';
+    caption.hidden = true;
+
     frame.appendChild(image);
     panel.appendChild(button);
     panel.appendChild(frame);
+    panel.appendChild(caption);
     element.appendChild(panel);
     document.body.appendChild(element);
 
     button.addEventListener('click', closeLightbox);
 
-    // The frame, the figure image inside it and the close button are the only
+    // The frame, its image, the caption and the close button are the only
     // non-dismissing targets. Panel side bands and dialog padding both close.
     element.addEventListener('click', function (event) {
       var target = event.target;
-      if (target instanceof Element && target.closest('.lightbox__frame, .lightbox__close')) {
+      if (target instanceof Element && target.closest('.lightbox__frame, .lightbox__close, .lightbox__caption')) {
         return;
       }
       closeLightbox();
@@ -82,10 +102,48 @@
     });
     element.addEventListener('close', handleClose);
 
+    if (typeof ResizeObserver === 'function') {
+      captionObserver = new ResizeObserver(function () {
+        if (dialog && dialog.open) updateCaptionSpace();
+      });
+      captionObserver.observe(caption);
+    }
+
     dialog = element;
     dialogImage = image;
+    dialogCaption = caption;
     closeButton = button;
     return element;
+  }
+
+  /**
+   * Mirror the clicked image's own figure caption into the modal, or clear it.
+   * The source is static same-document markup; copying its HTML keeps
+   * <strong>Figure N.</strong> styled as on the page.
+   */
+  function syncCaption(trigger) {
+    var figure = trigger.closest ? trigger.closest('figure') : null;
+    var source = figure ? figure.querySelector('figcaption') : null;
+
+    if (source && source.textContent.trim()) {
+      dialogCaption.innerHTML = source.innerHTML;
+      dialogCaption.hidden = false;
+      dialog.setAttribute('aria-describedby', dialogCaption.id);
+    } else {
+      dialogCaption.innerHTML = '';
+      dialogCaption.hidden = true;
+      dialog.removeAttribute('aria-describedby');
+    }
+  }
+
+  /** Reserve vertical room for the visible caption so it is never pushed off-screen. */
+  function updateCaptionSpace() {
+    if (!dialog || !dialogCaption) return;
+    var reserved = 0;
+    if (!dialogCaption.hidden) {
+      reserved = dialogCaption.offsetHeight + CAPTION_GAP_PX;
+    }
+    dialog.style.setProperty('--lightbox-caption-height', reserved + 'px');
   }
 
   /** Open the modal on the given figure image. */
@@ -108,6 +166,7 @@
       dialogImage.removeAttribute('height');
     }
     dialogImage.src = trigger.currentSrc || trigger.src;
+    syncCaption(trigger);
 
     // Measure the scrollbar before locking, then compensate so the sticky
     // header and the centred column do not jump horizontally.
@@ -116,6 +175,8 @@
     root.classList.add('lightbox-open');
 
     dialog.showModal();
+    // The dialog is rendered now, so the caption has a measurable height.
+    updateCaptionSpace();
     closeButton.focus({ preventScroll: true });
   }
 

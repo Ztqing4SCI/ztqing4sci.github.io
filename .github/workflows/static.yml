@@ -1,4 +1,4 @@
-# Simple workflow for deploying static content to GitHub Pages
+# Deploy a clean static build of the site to GitHub Pages
 name: Deploy static content to Pages
 
 on:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
+  # Single deploy job: assemble the public files, then upload only that directory
   deploy:
     environment:
       name: github-pages
@@ -33,11 +33,28 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Build clean deployment directory
+        run: |
+          set -euo pipefail
+          rm -rf _site
+          mkdir -p _site
+          # Public site only: repository docs, workflows and agent files never ship.
+          cp index.html 404.html .nojekyll _site/
+          cp -R zh shared icassp2026-prism _site/
+          test -f _site/index.html
+          test -f _site/404.html
+          test -f _site/.nojekyll
+          test -f _site/zh/index.html
+          test -d _site/shared
+          test -d _site/icassp2026-prism
+          test ! -e _site/README.md
+          test ! -e _site/.github
+          test ! -e _site/_site
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          # Upload the clean _site build, never the whole repository
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

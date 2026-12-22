@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-lang="zh">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,18 +35,26 @@
     })();
   </script>
 
-  <title>Ztqing4Sci · 学术论文与开源项目</title>
-  <meta name="description" content="聚焦可见光-红外重识别与可信视觉研究，开放论文与代码。">
+  <title>Ztqing4Sci · Open Research in Computer Vision and AI</title>
+  <meta name="description" content="Open research in computer vision and artificial intelligence — papers, code, and resources.">
+  <link rel="canonical" href="https://ztqing4sci.github.io/">
+  <link rel="alternate" hreflang="en" href="https://ztqing4sci.github.io/">
+  <link rel="alternate" hreflang="zh-CN" href="https://ztqing4sci.github.io/zh/">
+  <link rel="alternate" hreflang="x-default" href="https://ztqing4sci.github.io/">
+
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Ztqing4Sci · 学术论文与开源项目">
-  <meta property="og:description" content="聚焦可见光-红外重识别与可信视觉研究，开放论文与代码。">
+  <meta property="og:site_name" content="Ztqing4Sci">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="zh_CN">
+  <meta property="og:title" content="Ztqing4Sci · Open Research in Computer Vision and AI">
+  <meta property="og:description" content="Open research in computer vision and artificial intelligence — papers, code, and resources.">
   <meta property="og:url" content="https://ztqing4sci.github.io/">
   <meta property="og:image" content="https://ztqing4sci.github.io/icassp2026-prism/static/images/og-preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="575">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Ztqing4Sci · 学术论文与开源项目">
-  <meta name="twitter:description" content="聚焦可见光-红外重识别与可信视觉研究，开放论文与代码。">
+  <meta name="twitter:title" content="Ztqing4Sci · Open Research in Computer Vision and AI">
+  <meta name="twitter:description" content="Open research in computer vision and artificial intelligence — papers, code, and resources.">
   <meta name="twitter:image" content="https://ztqing4sci.github.io/icassp2026-prism/static/images/og-preview.jpg">
 
   <!-- Inline brand favicon (neutral zinc tile, white Z, silver dot); data URI only, no network request. -->
@@ -58,18 +66,14 @@
 
   <noscript>
     <style>
-      /* Progressive enhancement: controls that need JavaScript stay hidden without it. !important is required because this noscript block precedes the main stylesheets. */
-      .lang-toggle,
+      /* Progressive enhancement: only controls that need JavaScript are hidden. The language switch is a plain static link, so it stays visible. */
       .theme-toggle { display: none !important; }
     </style>
   </noscript>
 
   <style>
-    /* Homepage-only layout. Colour, radius, typography, buttons, tags, cards and figure frames come from shared/. */
-    [data-i18n] { transition: opacity 150ms ease; }
-    body.lang-fading [data-i18n] { opacity: 0; }
-
-    /* Compact, centred academic hero: name + one positioning sentence. */
+    /* Homepage-only layout. Colour, radius, typography, buttons, badges, section
+       headings and the horizontal paper cards come from shared/. */
     .hero {
       padding-top: clamp(2.25rem, 5vw, 3.5rem);
       padding-bottom: clamp(1.75rem, 4vw, 2.5rem);
@@ -114,129 +118,11 @@
       padding-top: clamp(2rem, 4.5vw, 3.25rem);
       padding-bottom: clamp(2.5rem, 6vw, 4rem);
     }
-
-    .section-head {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .section-title {
-      flex: none;
-      color: var(--text);
-      font-size: clamp(1.25rem, 2vw, 1.5rem);
-      font-weight: 600;
-      line-height: 1.3;
-      letter-spacing: -0.02em;
-    }
-
-    .section-head::after {
-      content: "";
-      flex: 1;
-      height: 1px;
-      background-color: var(--border);
-    }
-
-    /* Several papers stack vertically inside .paper-list; no new CSS is needed per card. */
-    .paper-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.5rem;
-    }
-
-    /* Top display area: a pure white (--surface) sheet separated by one hairline. */
-    .paper-card__media {
-      border-bottom: 1px solid var(--border);
-      background-color: var(--surface);
-    }
-
-    .paper-card__media-link {
-      display: block;
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .paper-card__media-link:hover {
-      color: inherit;
-    }
-
-    .paper-card__media-link .figure-frame {
-      transition: opacity var(--motion-fast);
-    }
-
-    .paper-card__media-link:hover .figure-frame {
-      opacity: 0.94;
-    }
-
-    /* Keep the ring inside the card's rounded, overflow-hidden edge. */
-    .paper-card__media-link:focus-visible {
-      outline-offset: -2px;
-    }
-
-    .paper-card__body {
-      padding: 1.25rem 1.5rem 1.5rem;
-    }
-
-    .paper-card__title {
-      margin: 0.75rem 0 0.625rem;
-      color: var(--text);
-      font-size: clamp(1.25rem, 2.1vw, 1.5rem);
-      font-weight: 600;
-      line-height: 1.35;
-      letter-spacing: -0.018em;
-      overflow-wrap: break-word;
-      text-wrap: balance;
-    }
-
-    .paper-card__title a {
-      color: var(--text);
-      text-decoration: underline;
-      text-decoration-color: transparent;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.18em;
-      transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
-    }
-
-    .paper-card__title a:hover {
-      color: var(--text);
-      text-decoration-color: currentColor;
-    }
-
-    .paper-card__authors {
-      color: var(--text-secondary);
-      font-size: 0.9375rem;
-      line-height: 1.75;
-    }
-
-    .paper-card__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.625rem;
-      margin-top: 1.25rem;
-    }
-
-    @media (max-width: 640px) {
-      .paper-card__body {
-        padding: 1rem 1rem 1.125rem;
-      }
-    }
-
-    @media (max-width: 480px) {
-      .paper-card__actions {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .paper-card__actions .btn {
-        width: 100%;
-      }
-    }
   </style>
 </head>
 
 <body id="top">
-  <a class="skip-link" href="#main" data-i18n="skipLink">跳到主要内容</a>
+  <a class="skip-link" href="#main">Skip to main content</a>
 
   <header class="site-header">
     <div class="container header-inner">
@@ -246,13 +132,11 @@
       </a>
 
       <div class="header-tools">
-        <!-- One ghost language button: it names the language it will switch to. -->
-        <button type="button" class="lang-toggle" id="lang-toggle" title="切换为英文" aria-label="切换为英文">
-          <span class="lang-toggle__label" lang="en">EN</span>
-        </button>
+        <!-- Static language route: the URL is the state, no script or storage involved. It names the language it switches to. -->
+        <a class="lang-toggle" href="/zh/" hreflang="zh-CN" lang="zh-CN" title="Switch to Chinese">中文</a>
 
         <!-- One icon button: system → light → dark → system. theme.js updates the icon, title and aria-label. -->
-        <button type="button" class="theme-toggle" data-theme-preference="system" title="主题：跟随系统（点击切换）" aria-label="主题：跟随系统（点击切换）">
+        <button type="button" class="theme-toggle" data-theme-preference="system" title="Theme: System (click to switch)" aria-label="Theme: System (click to switch)">
           <svg class="icon" data-theme-icon="system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
           <svg class="icon" data-theme-icon="light" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
           <svg class="icon" data-theme-icon="dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false" hidden><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -265,15 +149,15 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container">
         <h1 class="hero-name" id="hero-title">Ztqing4Sci</h1>
-        <p class="hero-intro" data-i18n="heroIntro">聚焦可见光-红外重识别与可信视觉研究，开放论文与代码。</p>
+        <p class="hero-intro">Open research in computer vision and artificial intelligence — papers, code, and resources.</p>
 
-        <nav class="hero-links" aria-label="快捷链接" data-i18n-aria-label="quickNavLabel">
+        <nav class="hero-links" aria-label="Quick links">
           <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">
-            <span data-i18n="quickGithub">GitHub 组织主页</span>
+            <span>GitHub Organization</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
           <a class="btn btn-secondary" href="https://ztqing.github.io/" target="_blank" rel="noopener noreferrer">
-            <span data-i18n="quickPersonal">个人主页</span>
+            <span>Personal Homepage</span>
             <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
           </a>
         </nav>
@@ -283,25 +167,26 @@
     <section class="publications" id="publications" aria-labelledby="publications-title">
       <div class="container">
         <div class="section-head">
-          <h2 class="section-title" id="publications-title" data-i18n="pubTitle">论文发表</h2>
+          <h2 class="section-title" id="publications-title">Publications</h2>
         </div>
 
         <!-- ========================= PAPERS:START ========================= -->
         <!--
-          论文列表：以后新增论文卡片，从这里开始
-          ------------------------------------------------------------
-          1. 在下方 <div class="paper-list"> 内复制一整块 <article class="paper-card">…</article>。
-          2. 替换卡片内容：会议标签 .venue-tag、标题 .paper-card__title 内文字、作者 .paper-card__authors、
-             缩略图 <img> 的 src/width/height 与 alt（属性为导出 WebP 的实际宽高），以及三个 <a> 按钮的 href 和文案。
-          3. 缩略图链接只包住 figure/img，标题链接放在 h3 内，底部按钮各自独立——不嵌套 <a>。
-          4. 站内项目主页与图片使用相对路径，如 ./<venue><year>-<name>/；外部链接保留
-             target="_blank" rel="noopener noreferrer"。
-          5. 卡片是静态 HTML，不依赖脚本渲染：禁用 JavaScript 时标题、作者与链接仍可访问。
-          6. 缩略图用 .paper-card__media-link > .figure-frame：卡片顶部是 --surface 纯白展示区（Light）
-             加底部 1px 分割线，.figure-frame 自身无边框、无圆角、无灰底，14px 白边内完整展示图片。
-             Dark 下由共享 base.css 把整块白纸连同 14px 内边距一起柔和压暗。
-          7. 需要中英切换的文案写在带 data-i18n="键名" 的元素上，并在页面底部脚本的 I18N.zh 与
-             I18N.en 中同时添加该键；论文标题、作者、会议名不随语言变化。
+          Paper list: to add a paper, copy one whole <article class="paper-card">…</article>
+          inside <div class="paper-list"> below.
+          1. Replace the venue badge (.venue-tag), the title inside h3.paper-card__title,
+             the authors line, the thumbnail <img> (src, width, height, alt) and the
+             three action links (href and label).
+          2. The thumbnail link wraps only the figure/image and the title link lives in
+             the h3; action buttons are independent links — never nest <a>.
+          3. Use relative URLs for site pages and assets (./<venue><year>-<name>/).
+             Keep target="_blank" rel="noopener noreferrer" on external links.
+          4. Both homepages are static: add the matching card, translated into Chinese,
+             to zh/index.html (with ../ paths) in the same edit. Each page carries its
+             own copy; nothing is swapped in by script.
+          5. The card is a horizontal two-column layout (white figure sheet 39% / text
+             61%) and stacks vertically at 640px and below. Keep the fetchpriority
+             high hint on the first paper's thumbnail only.
         -->
         <div class="paper-list">
           <article class="paper-card">
@@ -313,8 +198,8 @@
                     width="2000"
                     height="959"
                     decoding="async"
-                    data-i18n-alt="thumbAlt"
-                    alt="PRISM 框架整体架构图，包含 MASA、GLPR 与 MCBM 三个模块">
+                    fetchpriority="high"
+                    alt="Overview of the PRISM framework with its three modules: MASA, GLPR and MCBM">
                 </figure>
               </a>
             </div>
@@ -326,15 +211,15 @@
 
               <div class="paper-card__actions">
                 <a class="btn btn-primary" href="./icassp2026-prism/">
-                  <span data-i18n="btnProject">项目主页</span>
+                  <span>Project Page</span>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
                 <a class="btn btn-secondary" href="https://ieeexplore.ieee.org/document/11462296" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="btnPaper">论文</span>
+                  <span>Paper</span>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
                 </a>
                 <a class="btn btn-secondary" href="https://github.com/Ztqing4Sci/ICASSP2026-PRISM" target="_blank" rel="noopener noreferrer">
-                  <span data-i18n="btnCode">代码</span>
+                  <span>Code</span>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M8 7h9v9"/></svg>
                 </a>
               </div>
@@ -348,210 +233,12 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p class="footer-copy" data-i18n="footerCopy">© 2026 Ztqing4Sci · 学术论文与开源项目</p>
-      <nav class="footer-links" aria-label="页脚链接" data-i18n-aria-label="footerNavLabel">
+      <p class="footer-copy">© 2026 Ztqing4Sci · Open Research in Computer Vision and AI</p>
+      <nav class="footer-links" aria-label="Footer links">
         <a href="https://github.com/Ztqing4Sci" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
-        <a href="#top" data-i18n="backToTop">返回顶部</a>
+        <a href="#top">Back to top</a>
       </nav>
     </div>
   </footer>
-
-  <script>
-    (function () {
-      'use strict';
-
-      // ---------- 语言状态与文案字典（主题状态与主题按钮文案归 shared/theme.js，互不覆盖） ----------
-      const STORAGE_KEY = 'ztqing4sci.lang';
-      const DEFAULT_LANG = 'zh';
-      const SUPPORTED_LANGS = ['zh', 'en'];
-      const HTML_LANG = { zh: 'zh-CN', en: 'en' };
-      const FADE_MS = 150;
-
-      // 新增可切换文案时，在 zh 与 en 中同时添加同名键，并在 HTML 中使用：
-      //   data-i18n="键名"（文本）、data-i18n-alt="键名"（图片 alt）、
-      //   data-i18n-aria-label="键名"（无障碍标签）、data-i18n-title="键名"（title 提示）。
-      // 主题按钮的 title/aria-label 由 theme.js 按 data-lang 生成，这里不重复维护。
-      const I18N = {
-        zh: {
-          pageTitle: 'Ztqing4Sci · 学术论文与开源项目',
-          metaDescription: '聚焦可见光-红外重识别与可信视觉研究，开放论文与代码。',
-          skipLink: '跳到主要内容',
-          langToggleLabel: '切换为英文',
-          heroIntro: '聚焦可见光-红外重识别与可信视觉研究，开放论文与代码。',
-          quickNavLabel: '快捷链接',
-          quickGithub: 'GitHub 组织主页',
-          quickPersonal: '个人主页',
-          pubTitle: '论文发表',
-          btnProject: '项目主页',
-          btnPaper: '论文',
-          btnCode: '代码',
-          thumbAlt: 'PRISM 框架整体架构图，包含 MASA、GLPR 与 MCBM 三个模块',
-          footerCopy: '© 2026 Ztqing4Sci · 学术论文与开源项目',
-          footerNavLabel: '页脚链接',
-          backToTop: '返回顶部'
-        },
-        en: {
-          pageTitle: 'Ztqing4Sci · Research Publications & Open-Source Projects',
-          metaDescription: 'Research in visible–infrared re-identification and trustworthy vision, with open papers and code.',
-          skipLink: 'Skip to main content',
-          langToggleLabel: 'Switch to Chinese',
-          heroIntro: 'Research in visible–infrared re-identification and trustworthy vision, with open papers and code.',
-          quickNavLabel: 'Quick links',
-          quickGithub: 'GitHub Organization',
-          quickPersonal: 'Personal Homepage',
-          pubTitle: 'Publications',
-          btnProject: 'Project Page',
-          btnPaper: 'Paper',
-          btnCode: 'Code',
-          thumbAlt: 'Overview of the PRISM framework with its three modules: MASA, GLPR and MCBM',
-          footerCopy: '© 2026 Ztqing4Sci · Research publications and open-source projects',
-          footerNavLabel: 'Footer links',
-          backToTop: 'Back to top'
-        }
-      };
-
-      const root = document.documentElement;
-      const metaDescription = document.querySelector('meta[name="description"]');
-      const i18nNodes = document.querySelectorAll('[data-i18n]');
-      const i18nAltNodes = document.querySelectorAll('[data-i18n-alt]');
-      const i18nAriaLabelNodes = document.querySelectorAll('[data-i18n-aria-label]');
-      const i18nTitleNodes = document.querySelectorAll('[data-i18n-title]');
-      const langToggle = document.getElementById('lang-toggle');
-      const langToggleLabel = langToggle ? langToggle.querySelector('.lang-toggle__label') : null;
-      const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      let currentLang = DEFAULT_LANG;    // 已渲染到 DOM 的语言
-      let requestedLang = DEFAULT_LANG;  // 最近一次请求的目标语言（含淡出等待中）
-      let fadeTimer = 0;
-
-      /** 校验语言代码；未知值回退到默认语言。 */
-      function normalizeLang(value) {
-        return SUPPORTED_LANGS.indexOf(value) === -1 ? DEFAULT_LANG : value;
-      }
-
-      /** 读取已保存的语言偏好；localStorage 不可用或值非法时安全回退。 */
-      function readStoredLang() {
-        try {
-          return normalizeLang(window.localStorage.getItem(STORAGE_KEY));
-        } catch (error) {
-          return DEFAULT_LANG;
-        }
-      }
-
-      /** 保存语言偏好；写入失败（禁用、隐私模式、配额满）时静默忽略，不影响本次切换。 */
-      function saveLang(lang) {
-        try {
-          window.localStorage.setItem(STORAGE_KEY, lang);
-        } catch (error) {
-          // 无持久化能力时保持当前会话内的切换状态。
-        }
-      }
-
-      /** 把指定语言写入 DOM，并同步 html lang、标题、meta、图片 alt、title、aria 标签与语言按钮。 */
-      function renderLang(lang) {
-        const dict = I18N[lang];
-        currentLang = lang;
-        root.lang = HTML_LANG[lang];
-        root.dataset.lang = lang;
-        document.title = dict.pageTitle;
-
-        if (metaDescription) {
-          metaDescription.setAttribute('content', dict.metaDescription);
-        }
-
-        i18nNodes.forEach(function (node) {
-          const key = node.dataset.i18n;
-          if (Object.prototype.hasOwnProperty.call(dict, key)) {
-            node.textContent = dict[key];
-          }
-        });
-
-        i18nAltNodes.forEach(function (node) {
-          const key = node.dataset.i18nAlt;
-          if (Object.prototype.hasOwnProperty.call(dict, key)) {
-            node.setAttribute('alt', dict[key]);
-          }
-        });
-
-        i18nAriaLabelNodes.forEach(function (node) {
-          const key = node.dataset.i18nAriaLabel;
-          if (Object.prototype.hasOwnProperty.call(dict, key)) {
-            node.setAttribute('aria-label', dict[key]);
-          }
-        });
-
-        i18nTitleNodes.forEach(function (node) {
-          const key = node.dataset.i18nTitle;
-          if (Object.prototype.hasOwnProperty.call(dict, key)) {
-            node.setAttribute('title', dict[key]);
-          }
-        });
-
-        // 单按钮：始终显示“将要切换到的语言”。无 aria-pressed，因为这不是开关组。
-        if (langToggle && langToggleLabel) {
-          const targetIsEnglish = lang === 'zh';
-          langToggleLabel.textContent = targetIsEnglish ? 'EN' : '中文';
-          langToggleLabel.lang = targetIsEnglish ? 'en' : 'zh-CN';
-          langToggle.setAttribute('title', dict.langToggleLabel);
-          langToggle.setAttribute('aria-label', dict.langToggleLabel);
-        }
-
-        // theme.js 拥有主题按钮的状态与文案；新的 html lang/data-lang 已提交，此时请它重绘标签即可，无状态竞争。
-        if (window.Ztqing4SciTheme && typeof window.Ztqing4SciTheme.refreshLabels === 'function') {
-          window.Ztqing4SciTheme.refreshLabels();
-        }
-      }
-
-      /**
-       * 请求切换语言。重复请求同一目标语言时直接忽略；
-       * 用户快速连点时只执行最后一次请求，不会让界面停在淡出状态。
-       * @param {string} lang 目标语言（zh | en）
-       * @param {{persist?: boolean, animate?: boolean}} [options]
-       */
-      function requestLang(lang, options) {
-        const next = normalizeLang(lang);
-        const opts = options || {};
-        if (next === requestedLang) return;
-
-        requestedLang = next;
-        if (opts.persist !== false) saveLang(next);
-
-        window.clearTimeout(fadeTimer);
-        // 隐藏标签页不做淡出等待（后台计时器会被节流，storage 同步应立即落定）。
-        const shouldAnimate = opts.animate !== false && !document.hidden && !reduceMotionQuery.matches && next !== currentLang;
-        if (!shouldAnimate) {
-          document.body.classList.remove('lang-fading');
-          renderLang(next);
-          return;
-        }
-
-        // 先淡出文案，替换后再淡入，让中英切换平滑而不突兀。
-        document.body.classList.add('lang-fading');
-        fadeTimer = window.setTimeout(function () {
-          renderLang(next);
-          document.body.classList.remove('lang-fading');
-        }, FADE_MS);
-      }
-
-      if (langToggle) {
-        langToggle.addEventListener('click', function () {
-          requestLang(requestedLang === 'zh' ? 'en' : 'zh', { persist: true, animate: true });
-        });
-      }
-
-      // 多标签页同步：其他标签页切换语言或 localStorage.clear()（key === null）后
-      // 本页按新值复位（clear 时 normalizeLang(null) 回退默认 zh），不重复写入存储。
-      window.addEventListener('storage', function (event) {
-        if (event.key !== STORAGE_KEY && event.key !== null) return;
-        requestLang(normalizeLang(event.newValue), { persist: false, animate: true });
-      });
-
-      // 首次渲染：使用上次记住的语言；没有记录或存储不可用时显示中文。
-      // 此刻 defer 的 theme.js 可能尚未执行；它随后首次渲染时会读取已写入的 data-lang 生成中文主题标签。
-      const initialLang = readStoredLang();
-      requestedLang = initialLang;
-      renderLang(initialLang);
-    })();
-  </script>
 </body>
 </html>

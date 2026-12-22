@@ -91,9 +91,12 @@
     ../shared/theme.js and ../shared/lightbox.js (plus the zero-FOUC inline
     boot above). Copy this directory to ../<venue><year>-<name>/ and replace
     the paper content and the static/images/ assets; keep the shared
-    head/header/footer structure. One 840px column carries the five-layer hero,
-    prose, figures and BibTeX. Paper figures need no dialog markup; lightbox.js
-    creates it lazily. The footer is the same minimal shell as the homepage.
+    head/header/footer structure. One 840px column carries the centred
+    five-layer hero (venue eyebrow → full single-level title → authors →
+    affiliations → buttons), prose, figures and BibTeX. Paper figures need no
+    dialog markup; lightbox.js creates it lazily and mirrors the clicked
+    figure's <figcaption> below the enlarged image. The footer is the same
+    minimal shell as the homepage.
   -->
   <a class="skip-link" href="#main">Skip to main content</a>
 
@@ -118,14 +121,11 @@
   <main id="main" class="paper-main">
     <div class="paper-container">
       <section class="paper-hero" aria-labelledby="paper-title">
-        <h1 class="paper-title" id="paper-title">
-          <span class="paper-title__acronym">PRISM</span>
-          <span class="paper-title__sub">Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</span>
-        </h1>
-
         <div class="paper-meta">
           <span class="paper-venue">ICASSP 2026</span>
         </div>
+
+        <h1 class="paper-title" id="paper-title">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</h1>
 
         <p class="paper-authors">
           <span class="author">Ping Hu<sup>1,2*</sup></span>,
