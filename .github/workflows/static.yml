@@ -34,22 +34,92 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Build clean deployment directory
+        shell: bash
         run: |
           set -euo pipefail
-          rm -rf _site
-          mkdir -p _site
-          # Public site only: repository docs, workflows and agent files never ship.
-          cp index.html 404.html .nojekyll _site/
-          cp -R zh shared icassp2026-prism _site/
-          test -f _site/index.html
-          test -f _site/404.html
-          test -f _site/.nojekyll
-          test -f _site/zh/index.html
-          test -d _site/shared
-          test -d _site/icassp2026-prism
-          test ! -e _site/README.md
-          test ! -e _site/.github
-          test ! -e _site/_site
+          shopt -s nullglob
+
+          site_dir="_site"
+          public_files=(index.html 404.html .nojekyll robots.txt sitemap.xml)
+          forbidden_paths=(README.md AGENTS.md LICENSE .github .gitignore .agents _site shared/shared)
+
+          # Fail before touching the output directory when a required public source is absent.
+          for path in "${public_files[@]}"; do
+            if [[ ! -f "$path" ]]; then
+              echo "Required public file is missing: $path" >&2
+              exit 1
+            fi
+          done
+          if [[ ! -d shared ]]; then
+            echo "Required public directory is missing: shared" >&2
+            exit 1
+          fi
+          shared_entries=(shared/*)
+          if (( ${#shared_entries[@]} == 0 )); then
+            echo "Required public directory is empty: shared" >&2
+            exit 1
+          fi
+
+          # Rebuild from scratch: only the allowlisted public surface enters the artifact.
+          rm -rf -- "$site_dir"
+          mkdir -p -- "$site_dir"
+          cp -- "${public_files[@]}" "$site_dir/"
+          cp -R -- shared "$site_dir/shared"
+
+          # Root-level, non-hidden page/paper directories: any directory containing index.html.
+          # The */ glob never matches dot-directories; shared and the output dir are excluded
+          # so shared assets are not copied twice or nested under shared/shared.
+          page_dirs=()
+          for dir in */; do
+            dir="${dir%/}"
+            case "$dir" in
+              shared|"$site_dir") continue ;;
+            esac
+            if [[ -f "$dir/index.html" ]]; then
+              page_dirs+=("$dir")
+            fi
+          done
+          if (( ${#page_dirs[@]} == 0 )); then
+            echo "No public page directories found with an index.html (expected at least zh/)" >&2
+            exit 1
+          fi
+          cp -R -- "${page_dirs[@]}" "$site_dir/"
+
+          # Fixed public outputs: root-level files, shared/ and the fixed zh route.
+          required_outputs=(
+            index.html
+            404.html
+            .nojekyll
+            robots.txt
+            sitemap.xml
+            zh/index.html
+          )
+          for path in "${required_outputs[@]}"; do
+            if [[ ! -f "$site_dir/$path" ]]; then
+              echo "Required deployment output is missing: $path" >&2
+              exit 1
+            fi
+          done
+          if [[ ! -d "$site_dir/shared" ]]; then
+            echo "Required deployment output is missing: shared/" >&2
+            exit 1
+          fi
+
+          # Every discovered page/paper directory must arrive with its entry page intact.
+          for dir in "${page_dirs[@]}"; do
+            if [[ ! -f "$site_dir/$dir/index.html" ]]; then
+              echo "Public page directory was not copied correctly: $dir/index.html" >&2
+              exit 1
+            fi
+          done
+
+          # Repository docs, metadata and build internals must never leak into the artifact.
+          for path in "${forbidden_paths[@]}"; do
+            if [[ -e "$site_dir/$path" || -L "$site_dir/$path" ]]; then
+              echo "Forbidden path leaked into deployment: $path" >&2
+              exit 1
+            fi
+          done
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
