@@ -60,9 +60,9 @@
   <!-- Inline brand favicon (neutral zinc tile, white Z, silver dot); data URI only, no network request. -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%2318181B%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%23A1A1AA%22/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="../shared/tokens.css?v=1.1.2">
-  <link rel="stylesheet" href="../shared/base.css?v=1.1.2">
-  <script defer src="../shared/theme.js?v=1.1.2"></script>
+  <link rel="stylesheet" href="../shared/tokens.css?v=1.1.3">
+  <link rel="stylesheet" href="../shared/base.css?v=1.1.3">
+  <script defer src="../shared/theme.js?v=1.1.3"></script>
 
   <noscript>
     <style>
@@ -85,9 +85,9 @@
       margin: 0;
       color: var(--text);
       font-size: clamp(2rem, 4vw, 2.5rem);
-      font-weight: 600;
-      line-height: 1.08;
-      letter-spacing: -0.035em;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
       text-wrap: balance;
     }
 
@@ -175,7 +175,7 @@
           论文列表：以后新增论文卡片，从这里开始
           ------------------------------------------------------------
           1. 在下方 <div class="paper-list"> 内复制一整块 <article class="paper-card">…</article>。
-          2. 替换卡片内容：会议徽标 .venue-tag、标题 .paper-card__title 内文字、作者 .paper-card__authors（每位作者用 <span class="author">…</span> 包裹）、
+          2. 替换卡片内容：会议徽标 .paper-venue、标题 .paper-card__title 内文字、作者 .paper-card__authors（每位作者用 <span class="author">…</span> 包裹）、
              缩略图 <img> 的 src/width/height/alt（属性为导出 WebP 的实际宽高），以及三个 <a> 按钮的 href 和中文文案。
           3. 缩略图链接只包住 figure/img，标题链接放在 h3 内，底部按钮各自独立——不嵌套 <a>。
           4. 站内项目主页与图片使用相对本页的路径，如 ../<venue><year>-<name>/；外部链接保留
@@ -205,7 +205,7 @@
             </div>
 
             <div class="paper-card__body">
-              <span class="venue-tag" lang="en">ICASSP 2026</span>
+              <span class="paper-venue" lang="en">ICASSP 2026</span>
               <h3 class="paper-card__title" lang="en"><a href="../icassp2026-prism/">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</a></h3>
               <p class="paper-card__authors" lang="en"><span class="author">Ping Hu*</span>, <span class="author">Tongqing Zhu</span>, <span class="author">Lianjin Han</span>, <span class="author">Junhang Wu</span>, <span class="author">Kai Zhao</span>, <span class="author">Zheng Zhu</span>, <span class="author">Jian Zhao</span></p>
               <p class="paper-card__summary">本文提出基于传播式语义特征细化与二分图匹配的 PRISM 框架，学习具有判别力的表征并缩小模态差异，从而实现高效的群体匹配。</p>

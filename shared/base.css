@@ -334,7 +334,7 @@ a:hover {
   color: var(--text);
   font-size: 1.375rem;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   letter-spacing: -0.02em;
 }
 
@@ -345,30 +345,55 @@ a:hover {
   background-color: var(--border);
 }
 
-/* ============ Venue badges ============ */
+/* ============ Venue badges and neutral tags ============ */
 /*
- * One badge language for the whole site: the homepage .venue-tag and the paper
- * page .paper-venue share geometry, tint and type. Only the font size differs
- * (0.75rem on homepages; paper.css steps the eyebrow up to 0.8125rem), together
- * with placement. Buttons never borrow this pill radius.
+ * Three pill classes share one geometry: 0.75rem mono type, 1.4 line-height,
+ * 0.2rem 0.6rem padding and the 999px radius. Their colours carry the meaning:
+ * .paper-venue is the only accented badge — the light-blue conference venue
+ * marker on homepage cards and paper-page eyebrows (paper.css only steps the
+ * eyebrow up to 0.8125rem and adds its gap below). .venue-tag and .tag are
+ * neutral secondary tags on a subtle fill with a plain border and secondary
+ * ink; they never borrow accent colour. .venue-tag names a venue, while .tag
+ * stays free for any other label. Buttons never borrow this pill radius.
  */
+.paper-venue,
 .venue-tag,
-.paper-venue {
+.tag {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.2rem 0.6rem;
-  border: 1px solid var(--accent-border);
+  border: 1px solid var(--border);
   border-radius: var(--radius-pill);
-  background-color: var(--accent-soft);
-  color: var(--accent);
+  background-color: var(--bg-subtle);
+  color: var(--text-secondary);
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  font-weight: 600;
   line-height: 1.4;
+  white-space: nowrap;
+}
+
+/* The conference primary badge: the sole accent-tinted pill on the site. */
+.paper-venue {
+  border-color: var(--accent-border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  white-space: nowrap;
+}
+
+/* Neutral venue label, matching the personal homepage's .venue-tag. */
+.venue-tag {
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+/* Neutral general-purpose tag, matching the personal homepage's .tag. */
+.tag {
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 /* ============ Research figures ============ */
@@ -481,7 +506,7 @@ a:hover {
 }
 
 .paper-card__title {
-  margin: 0.75rem 0 0.625rem;
+  margin: 0.75rem 0 0.5rem;
   color: var(--text);
   /* Capped at 18px so the card heading stays strictly below the 22px h2. */
   font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
