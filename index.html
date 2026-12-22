@@ -60,9 +60,9 @@
   <!-- Inline brand favicon (neutral zinc tile, white Z, silver dot); data URI only, no network request. -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%2318181B%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%23A1A1AA%22/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="./shared/tokens.css">
-  <link rel="stylesheet" href="./shared/base.css">
-  <script defer src="./shared/theme.js"></script>
+  <link rel="stylesheet" href="./shared/tokens.css?v=1.1.1">
+  <link rel="stylesheet" href="./shared/base.css?v=1.1.1">
+  <script defer src="./shared/theme.js?v=1.1.1"></script>
 
   <noscript>
     <style>
@@ -84,7 +84,7 @@
     .hero-name {
       margin: 0;
       color: var(--text);
-      font-size: clamp(2.25rem, 5.4vw, 3.5rem);
+      font-size: clamp(2rem, 4vw, 2.5rem);
       font-weight: 600;
       line-height: 1.08;
       letter-spacing: -0.035em;
@@ -133,7 +133,7 @@
 
       <div class="header-tools">
         <!-- Static language route: the URL is the state, no script or storage involved. It names the language it switches to. -->
-        <a class="lang-toggle" href="/zh/" hreflang="zh-CN" lang="zh-CN" title="Switch to Chinese">中文</a>
+        <a class="lang-toggle" href="/zh/" hreflang="zh-CN" lang="zh-CN" title="Switch to Chinese" aria-label="Switch to Chinese">中</a>
 
         <!-- One icon button: system → light → dark → system. theme.js updates the icon, title and aria-label. -->
         <button type="button" class="theme-toggle" data-theme-preference="system" title="Theme: System (click to switch)" aria-label="Theme: System (click to switch)">
@@ -174,7 +174,7 @@
         <!--
           Paper list: to add a paper, copy one whole <article class="paper-card">…</article>
           inside <div class="paper-list"> below.
-          1. Replace the venue badge (.venue-tag), the title inside h3.paper-card__title,
+          1. Replace the venue badge (.paper-venue), the title inside h3.paper-card__title,
              the authors line, the thumbnail <img> (src, width, height, alt) and the
              three action links (href and label).
           2. The thumbnail link wraps only the figure/image and the title link lives in
@@ -208,10 +208,11 @@
               <span class="venue-tag">ICASSP 2026</span>
               <h3 class="paper-card__title"><a href="./icassp2026-prism/">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</a></h3>
               <p class="paper-card__authors">Ping Hu*, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao</p>
+              <p class="paper-card__summary">This work proposes a Propagating-based Refined Semantic Features with Bipartite Matching (PRISM) framework, which learns discriminative representations and bridges the modality gap to enable efficient group matching.</p>
 
               <div class="paper-card__actions">
                 <a class="btn btn-primary" href="./icassp2026-prism/">
-                  <span>Project Page</span>
+                  <span>Project</span>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
                 <a class="btn btn-secondary" href="https://ieeexplore.ieee.org/document/11462296" target="_blank" rel="noopener noreferrer">

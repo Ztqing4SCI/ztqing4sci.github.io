@@ -39,15 +39,16 @@
 }
 
 /* Layer 2: one full paper title in a single colour and weight — the acronym
- * is never split into a separate display line or grey subtitle. */
+ * is never split into a separate display line or grey subtitle. It spans the
+ * full 840px measure with no narrower cap, so the PRISM title balances into
+ * two lines on desktop and still wraps readably on phones. */
 .paper-title {
-  max-width: 46rem;
   margin: 0 auto;
   color: var(--text);
-  font-size: clamp(1.625rem, 3vw, 2.125rem);
+  font-size: clamp(1.375rem, 2.3vw, 1.6875rem);
   font-weight: 600;
-  line-height: 1.28;
-  letter-spacing: -0.02em;
+  line-height: 1.3;
+  letter-spacing: -0.022em;
   text-align: center;
   text-wrap: balance;
   overflow-wrap: break-word;
