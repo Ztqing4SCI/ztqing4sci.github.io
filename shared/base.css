@@ -407,8 +407,8 @@ a:hover {
 
 /* ============ Paper cards (organization homepages) ============ */
 /*
- * Horizontal card: a white figure sheet on the left (39%) and text on the
- * right (61%). The card stacks image-over-text at 640px and below. Cards are
+ * Horizontal card: a white figure sheet on the left (36%) and text on the
+ * right (64%). The card stacks image-over-text at 640px and below. Cards are
  * static HTML; several papers simply stack inside .paper-list.
  */
 .paper-list {
@@ -419,7 +419,7 @@ a:hover {
 
 .paper-card {
   display: grid;
-  grid-template-columns: 39% minmax(0, 1fr);
+  grid-template-columns: 36% minmax(0, 1fr);
   align-items: stretch;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -477,19 +477,19 @@ a:hover {
 
 .paper-card__body {
   min-width: 0;
-  padding: 1.5rem 1.75rem;
+  padding: 1.375rem 1.5rem;
 }
 
 .paper-card__title {
   margin: 0.75rem 0 0.625rem;
   color: var(--text);
-  /* Capped at 20px so the card heading stays strictly below the 22px h2. */
-  font-size: clamp(1.125rem, 1.7vw, 1.25rem);
+  /* Capped at 18px so the card heading stays strictly below the 22px h2. */
+  font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
   font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.018em;
+  line-height: 1.38;
+  letter-spacing: -0.015em;
   overflow-wrap: break-word;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
 .paper-card__title a {
@@ -510,6 +510,11 @@ a:hover {
   color: var(--text-secondary);
   font-size: 0.9375rem;
   line-height: 1.75;
+}
+
+/* Keep each author name intact; commas and spaces stay outside the spans. */
+.paper-card__authors .author {
+  white-space: nowrap;
 }
 
 /* Short abstract under the authors, matching the personal homepage body copy. */

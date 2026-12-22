@@ -60,9 +60,9 @@
   <!-- Inline brand favicon (neutral zinc tile, white Z, silver dot); data URI only, no network request. -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20width=%2264%22%20height=%2264%22%20viewBox=%220%200%2064%2064%22%3E%3Crect%20width=%2264%22%20height=%2264%22%20rx=%2214%22%20fill=%22%2318181B%22/%3E%3Cpath%20d=%22M12%2015h29v6.5L22.5%2042H41v7H12v-6.5L29.5%2022H12z%22%20fill=%22%23FFFFFF%22/%3E%3Ccircle%20cx=%2249%22%20cy=%2245.5%22%20r=%225.5%22%20fill=%22%23A1A1AA%22/%3E%3C/svg%3E">
 
-  <link rel="stylesheet" href="./shared/tokens.css?v=1.1.1">
-  <link rel="stylesheet" href="./shared/base.css?v=1.1.1">
-  <script defer src="./shared/theme.js?v=1.1.1"></script>
+  <link rel="stylesheet" href="./shared/tokens.css?v=1.1.2">
+  <link rel="stylesheet" href="./shared/base.css?v=1.1.2">
+  <script defer src="./shared/theme.js?v=1.1.2"></script>
 
   <noscript>
     <style>
@@ -184,8 +184,11 @@
           4. Both homepages are static: add the matching card, translated into Chinese,
              to zh/index.html (with ../ paths) in the same edit. Each page carries its
              own copy; nothing is swapped in by script.
-          5. The card is a horizontal two-column layout (white figure sheet 39% / text
-             61%) and stacks vertically at 640px and below. Keep the fetchpriority
+          5. Wrap every author name in <span class="author">…</span> so a single
+             name never breaks across lines; keep a trailing * inside the span and
+             the comma plus space outside it as the break opportunity.
+          6. The card is a horizontal two-column layout (white figure sheet 36% / text
+             64%) and stacks vertically at 640px and below. Keep the fetchpriority
              high hint on the first paper's thumbnail only.
         -->
         <div class="paper-list">
@@ -207,7 +210,7 @@
             <div class="paper-card__body">
               <span class="venue-tag">ICASSP 2026</span>
               <h3 class="paper-card__title"><a href="./icassp2026-prism/">PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification</a></h3>
-              <p class="paper-card__authors">Ping Hu*, Tongqing Zhu, Lianjin Han, Junhang Wu, Kai Zhao, Zheng Zhu, Jian Zhao</p>
+              <p class="paper-card__authors"><span class="author">Ping Hu*</span>, <span class="author">Tongqing Zhu</span>, <span class="author">Lianjin Han</span>, <span class="author">Junhang Wu</span>, <span class="author">Kai Zhao</span>, <span class="author">Zheng Zhu</span>, <span class="author">Jian Zhao</span></p>
               <p class="paper-card__summary">This work proposes a Propagating-based Refined Semantic Features with Bipartite Matching (PRISM) framework, which learns discriminative representations and bridges the modality gap to enable efficient group matching.</p>
 
               <div class="paper-card__actions">
