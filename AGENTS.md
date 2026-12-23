@@ -1,134 +1,142 @@
 # AGENTS.md
 
-Hard constraints for coding agents in this repository. Read the relevant files first; user
-requests override these rules, so note any difference in the handoff.
+Hard constraints for coding agents working on this repository. Content recipes
+live in [CONTENT.md](./CONTENT.md).
 
-## Design System
+## Data-driven boundary
 
-- Follow `folio-design` v1.1.1 and the shared implementation in `shared/`. User instructions override
-  defaults; never use a refactor to change unrelated visual layers or container styles.
-- Use native HTML, CSS, JavaScript, inline SVG and local assets only. No external frameworks, icon
-  libraries, font services, CDNs or remote scripts (Bulma, FontAwesome, jQuery, Google Fonts).
-- Reuse variables from `shared/tokens.css` and components from `shared/base.css`. Paper styles live
-  in `shared/paper.css`; paper figures live in the paper directory's `static/images/`.
-- Preserve existing theme and lightbox behavior, and keep pages and figures readable without
-  JavaScript. Do not rewrite unrelated files, reformat untouched code or clean up unrequested content.
+- `data/site.yml` and `data/papers.yml` are the only sources of content and
+  visible copy for generated pages. `scripts/lib/data.mjs` rejects YAML parse
+  errors, wrong top-level types, unknown keys, wrong types, missing fields and
+  empty strings, collecting every error in one pass.
+- Never hard-code visible copy in templates or scripts. Every interface string
+  lives in `data/site.yml` under `ui.en` / `ui.zh`; both maps must have exactly
+  the same keys, equal to `UI_KEYS` (21 keys) in `scripts/lib/data.mjs`. A new
+  string goes into both maps, `UI_KEYS` and the template together. Theme button
+  labels are read by `src/js/theme.js` from the button's `data-label-*`
+  attributes — never hard-code them in JavaScript.
+- `src/templates/` holds pure ESM functions over validated data: no I/O, no
+  time or randomness, no reading files. `scripts/build.mjs` reads files.
+- Escape all data text with `escapeHtml` from `src/templates/html.mjs`;
+  template comments and markup are the only literal HTML.
 
-## Static Routes
+## Commands and failure semantics
 
-- `/` (`index.html`) is the default English page; `/zh/` (`zh/index.html`) is an independent Chinese
-  static page. There is no front-end I18N, copy dictionary, browser-language detection, redirect or
-  language preference storage; the `/` ↔ `/zh/` switch is a static link that works without JavaScript.
-- Each homepage is a complete document with its own `<title>`, description, canonical, `og:url`,
-  `og:locale` and `hreflang` alternates (`en` → `/`, `zh-CN` → `/zh/`, `x-default` → `/`), plus its
-  own static paper cards and copy. Keep both homepages in sync; nothing is swapped by script.
-- A paper-card change edits both `index.html` and `zh/index.html` in the same change. English paths
-  use `./`, Chinese paths `../`; Chinese cards keep venue, title and author names in English and
-  translate only summaries, button labels and image alt text.
-- `404.html` is a bilingual custom not-found page with `English Home` (`/`) and `中文主页` (`/zh/`)
-  links and `noindex`. It loads `/shared/` styles and `theme.js` through root-absolute URLs so
-  missing paths at any depth resolve them, and it never enters the sitemap.
-
-## Deployment and Paper Directories
-
-- Do not create, edit or commit `_site/`. `.github/workflows/static.yml` rebuilds it from scratch on
-  each deployment, triggered by pushes to `master` or manual dispatch.
-- The artifact contains only root-level `index.html`, `404.html`, `robots.txt` and `sitemap.xml`;
-  everything under `shared/`; and every root-level non-hidden directory with an `index.html`, except
-  `shared` and `_site`. This includes `zh/` and each paper directory.
-- `README.md`, `AGENTS.md`, `LICENSE`, `.github/`, `.gitignore`, `.agents/`, `_site/` and
-  `shared/shared` must never appear in the artifact. Hidden directories and directories without
-  `index.html` are never copied. The workflow fails before publishing when a required source or
-  output is missing, no public page directory exists, or a forbidden path appears.
-- Each paper is a root-level `<venue><year>-<name>/` directory with an `index.html`; images go in
-  `static/images/`. The workflow has no paper list and verifies every discovered `index.html`
-  reaches `_site/`.
-- `sitemap.xml` lists only real, reachable pages: `/`, `/zh/` and each existing paper page, with
-  `en`, `zh-CN` and `x-default` alternates on the homepages. `404.html` is never listed; adding a
-  paper updates it in the same change.
-
-## Shared Asset Versions
-
-- Every real `href` or `src` reference to `shared/*.css` or `shared/*.js` must carry `?v=X.Y.Z`, and
-  every page must use the exact same version. Read the current value from `index.html`; docs state
-  the rule, not a literal version.
-- When any file under `shared/` changes, increment the version in the same change in every HTML
-  page: `index.html`, `zh/index.html`, `404.html` and all `*/index.html` pages (including
-  `icassp2026-prism/index.html`). New paper pages copied from the template use that version.
-- Homepages and paper pages use relative shared paths (`./shared/...` or `../shared/...`); `404.html`
-  uses root-absolute `/shared/...`. Template comments and example paths omit the query string.
-
-## Local Preview and Checks
-
-Preview from the repository root with `python3 -m http.server 8000`, then open `/`, `/zh/`,
-`/icassp2026-prism/` and `/404.html`. Run the checks that cover the change before handoff:
+Requires Node.js 20 or newer and npm.
 
 ```bash
-# XML validity
-xmllint --noout sitemap.xml
-
-# Real shared CSS/JS references in index.html, 404.html and all */index.html
-# must use one valid ?v=X.Y.Z; HTML comments are ignored.
-python3 - <<'PY'
-import glob, re
-from html.parser import HTMLParser
-from urllib.parse import parse_qs, urlsplit
-
-SHARED = re.compile(r"^(?:(?:\.{1,2})?/)*shared/[^/]+\.(?:css|js)$")
-VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
-
-class Refs(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True); self.refs = []
-    def handle_starttag(self, tag, attrs):
-        self.refs += [v for k, v in attrs if k in ("href", "src") and v]
-    handle_startendtag = handle_starttag
-
-pages = ["index.html", "404.html", *sorted(glob.glob("*/index.html"))]
-seen, problems = {}, []
-for page in pages:
-    try:
-        parser = Refs(); parser.feed(open(page, encoding="utf-8").read())
-    except OSError as error:
-        problems.append(f"{page}: {error}"); continue
-    matched = 0
-    for raw in parser.refs:
-        url = urlsplit(raw)
-        if not SHARED.match(url.path): continue
-        matched += 1
-        values = parse_qs(url.query).get("v", [])
-        if len(values) == 1 and VERSION.match(values[0]):
-            seen.setdefault(values[0], []).append(f"{page}: {raw}"); continue
-        problems.append(f"{page}: bad or missing ?v=X.Y.Z on {raw}")
-    if not matched: problems.append(f"{page}: no shared CSS/JS reference")
-if len(seen) > 1:
-    problems.append("Shared versions differ: " + ", ".join(f"?v={v}" for v in sorted(seen)))
-if problems: raise SystemExit("\n".join(problems))
-version = next(iter(seen))
-print(f"OK: {len(seen[version])} shared CSS/JS references in {len(pages)} pages use ?v={version}.")
-PY
-
-# Working tree cleanliness
-git diff --check
-git status --short
+npm ci              # install dependencies from package-lock.json (only js-yaml)
+npm run check       # validate data/*.yml and paper-page discovery
+npm run build       # validate again, render everything in memory, then replace dist/
 ```
 
-- After workflow changes, run its Build shell in a temporary copy or the repo root; verify required
-  outputs exist and forbidden paths are absent, then remove `_site/` and fixtures.
-- After page changes, check `/`, `/zh/`, the paper page and `/404.html` in a browser across both
-  themes and narrow widths for console errors and asset versions.
+- `scripts/check-data.mjs` prints warnings and every error (`data/site.yml →
+  ui.zh.page_title：reason`), exits 1 on errors, and prints one summary line on
+  success. An empty `papers.yml` (`[]`) is a warning, not an error.
+- `npm run build` performs all validation and paper-page rewrites in memory
+  before touching `dist/`. Any failure exits non-zero and leaves the previous
+  `dist/` byte-for-byte unchanged; it never clears, creates or half-writes
+  `dist/`. The atomic swap writes a sibling `.dist-tmp-<pid>` directory, then
+  `rename(dist, .dist-old-<pid>)` → `rename(tmp, dist)` → remove the old tree,
+  and restores the old tree on failure. Temporary directories never remain.
+- Output is deterministic (fixed `\n`, no timestamps, random values or
+  environment values); repeated builds of unchanged sources are byte-identical.
+  Never edit `dist/` by hand.
 
-## Version Control and Handoff
+## Assets and `?v=<hash>`
 
-- Without explicit approval, do not commit, push, tag or rewrite history. Leave changes in the tree.
-- Do not delete or overwrite existing user changes. Report changed files, the exact commands run and
-  their actual results; evidence, not "verified".
+- `ASSETS` in `scripts/build.mjs` registers five outputs:
+  `src/css/{tokens,base,paper}.css` → `assets/css/...` and
+  `src/js/{theme,lightbox}.js` → `assets/js/...`. Each is emitted with a
+  content version: the first 8 hex digits of the SHA-256 of the file's UTF-8
+  content. Never hand-write a version.
+- Templates and paper pages obtain asset URLs only through `assetUrl()` in
+  `src/templates/chrome.mjs`; a missing or malformed version throws. Never emit
+  a bare `/assets/...` URL in a real `href`/`src`.
+- `src/js/theme-boot.js` is inlined into every generated page head and into
+  every paper page at build time. It is never written to `dist/` as a separate
+  asset. It must stay non-empty and must never contain `</script` (any case).
 
-## Documentation Map
+## Free paper pages
 
-| File | Contents |
-| --- | --- |
-| `README.md` | Site overview, routes, layout, design, adding a paper, preview |
-| `.github/workflows/static.yml` | Allowlisted `_site/` build and Pages deployment |
-| `shared/` | Tokens, base and paper styles, theme and lightbox scripts |
-| `sitemap.xml` | Public page URLs and homepage `hreflang` alternates |
+- A paper project page is `papers/<slug>/index.html`; `<slug>` is kebab-case
+  and matches the `id` in `data/papers.yml`. Its images live in its own
+  `papers/<slug>/static/images/` and are referenced relatively (`static/images/...`).
+- The source is free-form HTML: keep its content, inline scripts, BibTeX,
+  figures and footer. The build only rewrites assets, injects the boot script
+  and validates the theme button.
+- The source must contain exactly one literal `<!-- THEME_BOOT -->` placeholder
+  where the synchronous boot script belongs (0 → missing, >1 → duplicate,
+  both fail the build).
+- Shared CSS/JS references in the source are unversioned root-absolute paths:
+  `/assets/css/tokens.css`, `/assets/css/base.css`, `/assets/css/paper.css`,
+  `/assets/js/theme.js`, `/assets/js/lightbox.js`. The build rewrites each
+  registered `/assets/...` `href`/`src` to `/<path>?v=<hash>` (dropping any old
+  query, keeping a `#fragment`). Unregistered `/assets/...` paths, relative
+  `.css`/`.js` references and legacy relative shared-asset paths fail the
+  build; the final HTML is re-audited for unversioned `/assets/` or doubled
+  `?v=` queries.
+- The `.theme-toggle` button start tag must carry three non-empty attributes:
+  `data-label-system`, `data-label-light`, `data-label-dark`. Missing or empty
+  values fail the build.
+- `theme.js` targets `.theme-toggle` (plus inline boot) and keeps the storage
+  key `ztqing4sci.theme`; boot and controller parsing rules must stay in sync.
+
+## Data rules
+
+- `data/site.yml` top-level keys: `site_url` (https, no trailing slash),
+  `org_name`, `brand_letter`, `owner_names` (non-empty unique strings),
+  `links {github, homepage}` (https; homepage ends with `/`; Chinese pages
+  append `zh/`), `tagline {en, zh}`, `meta {en, zh}{title, description}`,
+  `og {image, image_width, image_height}` (positive integers), and
+  `ui {en, zh}` with the exact `UI_KEYS` set.
+- `data/papers.yml` is a list in display order. Every entry has `id`, `venue`,
+  `title`, `authors` (non-empty strings, preserve trailing `*`),
+  `summary_en`, `summary_zh`, `image {src, width, height, alt_en, alt_zh}`,
+  `links {title, image}`, and non-empty `actions [{kind, href, variant}]`
+  (`kind`: project / paper / code → `ui.action_<kind>`; `variant`: primary /
+  secondary; order = button order).
+- `href` values: `https://...` external links render with
+  `target="_blank" rel="noopener noreferrer"` and an external icon; only `/`,
+  `/zh/` and `/<slug>/` are allowed internal routes, where `<slug>` must have
+  a real `papers/<slug>/index.html`. Anything else (`http://`, relative paths,
+  unknown slugs, multi-level paths) fails validation.
+- Image paths: `/images/...` resolves under `public/images/...`;
+  `/<slug>/...` resolves under `papers/<slug>/...` (existing paper pages
+  only). No `..`, backslashes or query strings; the resolved target must be a
+  real regular file without leaving its root. Never store the same figure in
+  both places. `site.og.image` follows the same rules.
+- Author highlight: trim the author name, strip all trailing `*`, then compare
+  exactly (case-sensitive, language-independent) with any `owner_names` entry.
+  A match wraps the name in `<strong>` inside `<span class="author">`, keeping
+  the `*` after `</strong>`. Commas and spaces stay outside the spans.
+- Sitemap is generated, never hand-edited: `/`, `/zh/` (each with en / zh-CN /
+  x-default alternates) and one `<loc>` per discovered paper page, sorted by
+  slug; `404.html` is excluded. Robots points at the generated sitemap.
+
+## Design
+
+- Follow `folio-design` v1.1.1. `src/css/tokens.css` is the single source of
+  truth for colours, radii, typography and layout widths; `base.css` holds the
+  shared chrome, `.page-intro`, paper cards and footer; `paper.css` holds the
+  840px paper template. Do not change existing token values, button/card/footer
+  geometry, theme/language control values, or the 960px / 840px measures.
+- Head order is a hard contract: charset → viewport → `theme-color` → inline
+  boot script → title/meta/canonical/hreflang → Open Graph/Twitter → favicon →
+  tokens.css → base.css → noscript → deferred theme script. Homepages and 404
+  load only tokens.css, base.css and theme.js (no paper.css, no lightbox.js).
+- The 404 page is minimal: brand + one theme toggle in the header (no language
+  link or external links), bilingual title/messages and English Home /
+  中文主页 buttons, English shared footer, `noindex`, no canonical/hreflang/OG.
+- No external frameworks, icon libraries, font services, CDNs or analytics;
+  icons and favicon are inline SVG. Keep `prefers-reduced-motion` respected.
+
+## Protected files and Git workflow
+
+- Do not modify `LICENSE`, `dist/` or `node_modules/`. Do not add runtime
+  dependencies beyond the pinned `js-yaml`. `.github/workflows/pages.yml` is
+  the only Pages workflow and `dist/` is the only build output directory;
+  do not add alternative deployment workflows or generated output folders.
+- Check `git status --short --branch` before editing and never revert or
+  overwrite unrelated user changes. Leave changes unstaged unless the user asks
+  otherwise. Agents do not commit, push, tag or rewrite history on their own.

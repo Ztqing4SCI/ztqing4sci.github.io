@@ -7,13 +7,13 @@
  * - Syncs <html data-theme>, <html data-theme-preference>, style.colorScheme,
  *   <meta name="theme-color">, the single .theme-toggle icon, title and
  *   aria-label.
- * - Labels are owned here and derived from the static document language:
- *   <html lang="zh-CN"> pages get Chinese labels, every other page English.
- *   Each page also ships the matching initial title/aria-label in its markup,
- *   so the control is labelled correctly before this deferred script runs.
+ * - Labels come from the button's data-label-system|light|dark attributes, so
+ *   every visible string stays in data/site.yml (generated pages) or in the
+ *   free paper page's static markup. No label is hard-coded here.
  * - Every render dispatches 'ztqing4sci:themechange' on <html> with
  *   { preference, resolved } for passive observers.
- * - Same parsing rules as the inline zero-FOUC boot script in each page head.
+ * - Same parsing rules as src/js/theme-boot.js, which the build inlines into
+ *   every page head.
  * - Every storage access is guarded; failures keep in-session switching alive.
  */
 (function () {
@@ -24,18 +24,6 @@
   var VALID_PREFERENCES = ['light', 'dark', 'system'];
   var NEXT_PREFERENCE = { system: 'light', light: 'dark', dark: 'system' };
   var THEME_COLORS = { light: '#FFFFFF', dark: '#0B0C0F' };
-  var LABELS = {
-    zh: {
-      system: '主题：跟随系统（点击切换）',
-      light: '主题：浅色（点击切换）',
-      dark: '主题：深色（点击切换）'
-    },
-    en: {
-      system: 'Theme: System (click to switch)',
-      light: 'Theme: Light (click to switch)',
-      dark: 'Theme: Dark (click to switch)'
-    }
-  };
 
   var root = document.documentElement;
   var metaThemeColor = document.querySelector('meta[name="theme-color"]');
@@ -77,16 +65,11 @@
     return mediaQuery && mediaQuery.matches ? 'dark' : 'light';
   }
 
-  /** Labels follow the static document language declared on <html>. */
-  function isChineseUI() {
-    return /^zh/i.test(root.lang || '');
-  }
-
-  /** Refresh title and aria-label for the current preference and current UI language. */
+  /** Refresh title and aria-label from the button's data-label-* attributes. */
   function renderLabels(pref) {
     if (!toggle) return;
-    var labels = isChineseUI() ? LABELS.zh : LABELS.en;
-    var label = labels[pref];
+    var label = toggle.getAttribute('data-label-' + pref);
+    if (typeof label !== 'string' || label === '') return;
     toggle.setAttribute('title', label);
     toggle.setAttribute('aria-label', label);
   }
@@ -107,7 +90,7 @@
       icons.forEach(function (icon) {
         // SVG elements do not reliably reflect the HTMLElement `hidden` IDL
         // property, so toggle the attribute that `[hidden]` in base.css targets.
-        if (icon.dataset.themeIcon === pref) {
+        if (icon.getAttribute('data-theme-icon') === pref) {
           icon.removeAttribute('hidden');
         } else {
           icon.setAttribute('hidden', '');

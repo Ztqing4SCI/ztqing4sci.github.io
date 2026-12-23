@@ -3,7 +3,7 @@
  * and layout widths. Pages consume these variables instead of hard-coding
  * values. Light is the default palette; Dark overrides via
  * [data-theme="dark"] on <html>, resolved by the inline boot script and
- * shared/theme.js.
+ * /assets/js/theme.js.
  */
 
 :root {

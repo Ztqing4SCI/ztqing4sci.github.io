@@ -1,99 +1,127 @@
 # Ztqing4Sci
 
-A research homepage for open work in computer vision and artificial intelligence, published
-with GitHub Pages at <https://ztqing4sci.github.io>. English is served at `/`, Chinese at
-`/zh/`, and each paper has its own root-level page. The site is plain static HTML, CSS and
-JavaScript with no bundler, framework or build step. Coding-agent rules live in
-[AGENTS.md](./AGENTS.md).
+Open research in computer vision and artificial intelligence — papers, code, and
+resources. The site is published with GitHub Pages at
+<https://ztqing4sci.github.io>.
 
-## Pages and Routes
+It is a pure Node static build: content lives in `data/*.yml`, pure ESM
+templates render complete static HTML (both homepages and a bilingual 404
+page), and every page stays readable without JavaScript. The only runtime
+dependency is `js-yaml`, pinned by `package-lock.json`.
 
-| Page | Live URL | Route |
+- Content editing guide (Chinese): [CONTENT.md](./CONTENT.md)
+- Hard rules for coding agents: [AGENTS.md](./AGENTS.md)
+
+## Routes
+
+| URL | Source | Notes |
 | --- | --- | --- |
-| English homepage (default) | <https://ztqing4sci.github.io/> | `/` |
-| Chinese homepage | <https://ztqing4sci.github.io/zh/> | `/zh/` |
-| PRISM paper page | <https://ztqing4sci.github.io/icassp2026-prism/> | `/icassp2026-prism/` |
+| `/` | `data/site.yml` + `data/papers.yml` via `src/templates/home.mjs` | English homepage: compact intro, paper cards, GitHub / Homepage links. |
+| `/zh/` | same data, rendered as an independent static page | Chinese homepage; venue, title and authors stay in English, summaries and buttons are Chinese. |
+| `/icassp2026-prism/` | `papers/icassp2026-prism/index.html` | Free-form PRISM project page; the build injects the theme boot script and versions its `/assets/...` references. |
+| `/404.html` | `src/templates/not-found.mjs` | Bilingual `noindex` page with root-absolute assets; never listed in the sitemap. |
 
-The homepages are independent static documents. Language switching is a plain link between
-`/zh/` and `/`, with no translation layer, browser-language detection, redirect or stored
-language preference. `404.html` is a bilingual custom not-found page with `English Home`
-(`/`) and `中文主页` (`/zh/`) links, root-absolute `/shared/` URLs and `noindex`. `robots.txt`
-points crawlers to `sitemap.xml`, which lists both homepages with `en`, `zh-CN` and
-`x-default` alternates and every paper page.
+## Quick Start
+
+Requirements: Node.js 20 or newer and npm.
+
+```bash
+npm ci                 # install the pinned dependency from package-lock.json
+npm run check          # validate data/site.yml and data/papers.yml
+npm run build          # validate, render everything in memory, then replace dist/
+```
+
+`npm run build` exits non-zero and leaves `dist/` untouched (byte-for-byte, not
+created or cleared) when validation, a paper-page rewrite or rendering fails.
+A successful build writes both homepages, `404.html`, every copied paper page
+under `/<slug>/`, the five CSS/JS assets under `/assets/...`, `sitemap.xml` and
+`robots.txt`. Every built CSS/JS URL carries a content-derived
+`?v=<hash>` — the first 8 hexadecimal digits of the SHA-256 of that file's
+UTF-8 content — so a changed stylesheet or script gets a new URL and repeated
+builds of unchanged sources are byte-identical. The build never emits
+`theme-boot.js` as a separate asset; that script is inlined into each page
+head.
+
+Preview the built site locally with `dist/` as the site root:
+
+```bash
+python3 -m http.server 8000 --directory dist
+# then open http://127.0.0.1:8000/, /zh/, /icassp2026-prism/ or /404.html
+```
+
+The preview server is only a convenience; the site itself has no Python
+dependency.
 
 ## Repository Layout
 
 ```text
 .
-├── index.html                     # English homepage (/)
-├── zh/index.html                  # Chinese homepage (/zh/)
-├── 404.html                       # Bilingual custom not-found page
-├── shared/                        # tokens.css, base.css, paper.css, theme.js, lightbox.js
-├── icassp2026-prism/              # PRISM paper page; template for new papers
-│   ├── index.html
-│   └── static/images/             # Body figures (WebP) and og-preview.jpg
-├── robots.txt                     # Crawl rules and sitemap URL
-├── sitemap.xml                    # Page URLs and homepage hreflang alternates
-├── .gitignore                     # Ignores local build and editor artifacts
-├── LICENSE                        # MIT license
-└── .github/workflows/static.yml   # GitHub Actions build and Pages deployment
+├── data/
+│   ├── site.yml                  # identity, links, SEO metadata, bilingual ui copy
+│   └── papers.yml                # paper cards in display order
+├── public/
+│   └── images/papers/2026-ADMA-SPEAR.webp
+├── papers/
+│   └── icassp2026-prism/
+│       ├── index.html            # free-form project page with one THEME_BOOT placeholder
+│       └── static/images/{frame.webp,og-preview.jpg,question.webp,visual.webp}
+├── src/
+│   ├── css/{tokens,base,paper}.css
+│   ├── js/{theme-boot,theme,lightbox}.js
+│   └── templates/{html,icons,chrome,home,not-found}.mjs
+├── scripts/
+│   ├── lib/data.mjs              # loader, contracts, discovery, summary
+│   ├── check-data.mjs            # npm run check
+│   └── build.mjs                 # npm run build
+├── .github/workflows/pages.yml   # only Pages workflow
+├── package.json / package-lock.json
+├── CONTENT.md / AGENTS.md / README.md / LICENSE
+└── dist/                         # generated by npm run build; ignored
 ```
+
+Paper figures live once: the SPEAR card image is served from `/images/...`
+(`public/images/...`), while the PRISM card points at its own page asset
+`/icassp2026-prism/static/images/frame.webp`. PRISM images are never copied
+into `public/`.
 
 ## Design
 
-All pages follow `folio-design` v1.1.1: a restrained, neutral visual language built from
-local assets and native HTML, CSS and JavaScript, with no external frameworks, icon
-libraries, font services or CDNs.
+The visual system follows `folio-design` v1.1.1: Light / Dark / System themes,
+neutral semantic tokens from `src/css/tokens.css`, restrained colour and motion,
+and a single 960px chrome axis (`--layout-width`) shared by header, homepage
+content and footer. Paper pages keep their own 840px column (`--paper-width`).
+`src/css/base.css` holds the shared chrome, compact left-aligned `.page-intro`
+(Publications / 论文列表 title, one grey tagline line, hairline), the horizontal
+paper cards and the footer; `src/css/paper.css` holds the paper template.
 
-- **Themes.** Pages default to the system color scheme; one icon button cycles system → light
-  → dark → system, and the choice syncs across tabs.
-- **Layout and styles.** `shared/tokens.css` and `shared/base.css` hold the shared tokens and
-  components; `shared/paper.css` styles paper pages, tables, print and the lightbox. Homepages
-  use a 960px content axis and paper pages a centered 840px column.
-- **Figures and print.** Paper figures sit on white sheets and open in a native dialog with
-  their captions when JavaScript is available; otherwise they stay ordinary images. Paper
-  pages print black on white with wrapped BibTeX.
-- **Asset versions.** Every real `shared/*.css` and `shared/*.js` reference carries `?v=X.Y.Z`.
-  Read the current version from `index.html`; when any file under `shared/` changes, increment
-  it in every HTML page (`index.html`, `zh/index.html`, `404.html` and each paper's
-  `index.html`) so all pages share one exact version. Template comments and example paths omit
-  the query string. [AGENTS.md](./AGENTS.md) has the executable check.
+Both homepages are data-driven: card text, image dimensions and links come from
+`data/papers.yml`, and every visible interface string (header links, buttons,
+copyright, 404 copy, theme labels) lives in `data/site.yml` under `ui.en` /
+`ui.zh`. Author names matching `owner_names` are wrapped in `<strong>` while
+their trailing `*` stays visible; the Chinese page keeps venue, title and
+author names in English (`lang="en"`).
 
-## Adding a Paper
+The theme toggle cycles system → light → dark → system, follows OS changes live
+in system mode, syncs across tabs and stores its state under
+`localStorage['ztqing4sci.theme']`. A synchronous inline boot script sets the
+theme before any stylesheet. On paper pages without JavaScript the figures stay
+readable and the lightbox is simply unavailable.
 
-1. **Copy and rewrite the page.** From the repository root, run `cp -R icassp2026-prism
-   <venue><year>-<name>` (for example `icassp2027-example/`). New root-level directories with
-   an `index.html` are deployed automatically. Replace the paper text, authors, affiliations,
-   buttons and BibTeX, and update every metadata tag the template declares (`<title>`,
-   description, keywords, author, Open Graph, Twitter, `citation_*`), including absolute
-   `og:url`, `og:image` and `twitter:image` URLs. Keep the full title identical across
-   `<title>`, `h1.paper-title`, social and citation tags and BibTeX. The template has no
-   `canonical` link; add one if needed. Keep `../` paths to the homepage and `../shared/` assets.
-2. **Add the images.** Put compressed WebP figures in `static/images/` (PRISM's are 2000px wide) and
-   give every figure `<img>` on the paper page its real `src`, `width`, `height`, `alt` and lazy
-   loading. Add `static/images/og-preview.jpg` (PRISM's is 1200×575) for the absolute `og:image` and
-   `twitter:image` URLs. Cards reuse a figure from the paper directory; keep only images used.
-3. **Update both homepages and the sitemap.** Add the matching static paper card between
-   `PAPERS:START` and `PAPERS:END` in both `index.html` and `zh/index.html`. English paths use `./`,
-   Chinese `../`; translate the Chinese summary, button labels and image alt text, while venue,
-   title and author names stay English. Follow the card rules in [AGENTS.md](./AGENTS.md). Add the
-   paper page's absolute URL to `sitemap.xml`; list only real pages, never `404.html`.
-4. **Check and preview.** Run the shared-asset check in [AGENTS.md](./AGENTS.md) and open the
-   new page locally.
+## Adding and Editing Content
 
-## Local Preview
-
-No dependencies or build are needed. From the repository root run `python3 -m http.server 8000`,
-then open <http://localhost:8000/>, <http://localhost:8000/zh/>,
-<http://localhost:8000/icassp2026-prism/> or <http://localhost:8000/404.html>. `http.server`
-does not map missing paths to `404.html`, so open it directly. Relative and root-absolute paths
-resolve as on GitHub Pages.
+Edit content only in `data/site.yml`, `data/papers.yml` and the referenced
+images under `public/images/` or `papers/<slug>/static/images/`, then run
+`npm run check && npm run build`. Recipes for both kinds of paper entries are
+in [CONTENT.md](./CONTENT.md). Coding agents must also follow
+[AGENTS.md](./AGENTS.md).
 
 ## Deploy
 
-GitHub Actions runs `.github/workflows/static.yml` on pushes to `master` or manual dispatch,
-builds a clean `_site/` artifact, and publishes it to GitHub Pages.
+Pushing to `master` or manually running `.github/workflows/pages.yml` installs
+dependencies with `npm ci` on Node 22, runs `npm run check` and `npm run build`,
+uploads `dist/` and deploys it to GitHub Pages. In the repository settings,
+**Settings → Pages → Build and deployment → Source** must be **GitHub Actions**.
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+MIT — see [LICENSE](./LICENSE).

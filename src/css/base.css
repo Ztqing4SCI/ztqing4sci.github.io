@@ -3,7 +3,7 @@
  * ghost language link, single icon theme toggle, restrained neutral buttons,
  * venue badges, section headings, horizontal paper cards and the white
  * research-figure frame.
- * Load after shared/tokens.css on every page.
+ * Load after /assets/css/tokens.css on every page.
  */
 
 /* ============ Reset & base ============ */
@@ -229,6 +229,53 @@ a:hover {
   flex: none;
 }
 
+/* Brand + lightweight external links (GitHub / Homepage) grouped on the left. */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+.header-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--motion-fast), background-color var(--motion-fast);
+}
+
+.header-links a:hover {
+  color: var(--text);
+  background-color: var(--hover-bg);
+}
+
+.header-links .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: var(--text-muted);
+}
+
+@media (max-width: 640px) {
+  .header-links {
+    display: none;
+  }
+}
+
 /* Homepage-only ghost link (or button) that names the language it will switch to. */
 .lang-toggle,
 .theme-toggle {
@@ -343,6 +390,38 @@ a:hover {
   flex: 1;
   height: 1px;
   background-color: var(--border);
+}
+
+/* ============ Homepage intro ============ */
+/* Compact left-aligned page intro shared by both homepages: title, one grey
+   subtitle line and a hairline that leads straight into the paper cards. */
+.page-intro {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  padding-bottom: clamp(1.125rem, 2.5vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.page-intro__title {
+  margin: 0;
+  color: var(--text);
+  font-size: clamp(1.75rem, 3vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page-intro__subtitle {
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.publications {
+  padding-top: clamp(1.5rem, 3vw, 2rem);
+  padding-bottom: clamp(2.5rem, 6vw, 4rem);
 }
 
 /* ============ Venue badges and neutral tags ============ */
@@ -542,6 +621,11 @@ a:hover {
   white-space: nowrap;
 }
 
+.paper-card__authors .author strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* Short abstract under the authors, matching the personal homepage body copy. */
 .paper-card__summary {
   margin: 0.625rem 0 0;
@@ -664,7 +748,7 @@ a:hover {
 /* ============ CJK heading tracking ============ */
 /* Chinese display headings take gentler negative tracking than Latin ones.
    html[lang] gives these rules enough specificity to override component defaults. */
-html[lang="zh-CN"] .hero-name,
+html[lang="zh-CN"] .page-intro__title,
 html[lang="zh-CN"] .section-title,
 html[lang="zh-CN"] .paper-title {
   letter-spacing: -0.01em;

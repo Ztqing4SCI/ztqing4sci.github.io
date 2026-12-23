@@ -1,0 +1,72 @@
+# Paper cards in display order. Add a new entry at the top to feature it first.
+# Required keys per entry: id, venue, title, authors, summary_en, summary_zh,
+# image {src, width, height, alt_en, alt_zh}, links {title, image},
+# actions [{kind, href, variant}]. Unknown keys are rejected by `npm run check`.
+#
+# - id: kebab-case, unique. It matches a paper page directory only when that
+#   page exists under papers/<slug>/index.html.
+# - authors: non-empty strings, shown verbatim; a trailing "*" stays visible.
+#   Names matching owner_names (in data/site.yml) are emphasised automatically.
+# - image.src: "/images/..." resolves under public/images/; "/<slug>/..."
+#   resolves under papers/<slug>/ and must be an existing regular file.
+# - href (links and actions): "https://..." opens in a new tab; "/" , "/zh/"
+#   and "/<slug>/" (an existing paper page) stay in the same tab.
+# - actions: kind is project | paper | code (label from site.yml ui.action_*);
+#   variant is primary | secondary; order is button order.
+- id: "adma2026-spear"
+  venue: "ADMA 2026"
+  title: "SPEAR: Stroke-Prior Encoding and Aggregation for Oracle Bone Inscription Image Retrieval"
+  authors:
+    - "Wen Li"
+    - "Tongqing Zhu"
+    - "Kurban Ubul*"
+    - "Mutellip Mamut"
+    - "Xuebin Xu"
+    - "Ghalip Ibrahim"
+  summary_en: "This work proposes a Stroke-Prior Encoding and Aggregation (SPEAR) framework for oracle bone inscription image retrieval, integrating learnable multi-scale Gabor stroke priors into deep semantic features to improve local discrimination and cross-domain alignment."
+  summary_zh: "本文提出面向甲骨文图像检索的笔画先验编码与聚合框架 SPEAR，将可学习的多尺度 Gabor 笔画先验注入深层语义特征，有效提升局部判别力与跨域对齐效果。"
+  image:
+    src: "/images/papers/2026-ADMA-SPEAR.webp"
+    width: 1600
+    height: 699
+    alt_en: "SPEAR framework overview"
+    alt_zh: "SPEAR 框架概览"
+  links:
+    title: "https://link.springer.com/chapter/10.1007/978-981-92-7738-4_25"
+    image: "https://link.springer.com/chapter/10.1007/978-981-92-7738-4_25"
+  actions:
+    - kind: "paper"
+      href: "https://link.springer.com/chapter/10.1007/978-981-92-7738-4_25"
+      variant: "secondary"
+- id: "icassp2026-prism"
+  venue: "ICASSP 2026"
+  title: "PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification"
+  authors:
+    - "Ping Hu*"
+    - "Tongqing Zhu"
+    - "Lianjin Han"
+    - "Junhang Wu"
+    - "Kai Zhao"
+    - "Zheng Zhu"
+    - "Jian Zhao"
+  summary_en: "This work proposes a Propagating-based Refined Semantic Features with Bipartite Matching (PRISM) framework, which learns discriminative representations and bridges the modality gap to enable efficient group matching."
+  summary_zh: "本文提出基于传播式语义特征细化与二分图匹配的 PRISM 框架，学习具有判别力的表征并缩小模态差异，从而实现高效的群体匹配。"
+  image:
+    src: "/icassp2026-prism/static/images/frame.webp"
+    width: 2000
+    height: 959
+    alt_en: "Overview of the PRISM framework with its three modules: MASA, GLPR and MCBM"
+    alt_zh: "PRISM 框架整体架构图，包含 MASA、GLPR 与 MCBM 三个模块"
+  links:
+    title: "/icassp2026-prism/"
+    image: "/icassp2026-prism/"
+  actions:
+    - kind: "project"
+      href: "/icassp2026-prism/"
+      variant: "primary"
+    - kind: "paper"
+      href: "https://ieeexplore.ieee.org/document/11462296"
+      variant: "secondary"
+    - kind: "code"
+      href: "https://github.com/Ztqing4Sci/ICASSP2026-PRISM"
+      variant: "secondary"

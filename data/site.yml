@@ -1,0 +1,75 @@
+# Site configuration: organisation identity, external links, SEO metadata and
+# every visible interface string in both languages. Templates never hard-code
+# copy; `ui.en` and `ui.zh` must share the exact same 21 keys (UI_KEYS).
+site_url: "https://ztqing4sci.github.io"
+org_name: "Ztqing4Sci"
+brand_letter: "Z"
+# Author names that get <strong> in paper cards. Compared exactly, case-sensitive,
+# after trimming and removing trailing "*" markers. Both languages match both names.
+owner_names:
+  - "Tongqing Zhu"
+  - "朱同庆"
+links:
+  github: "https://github.com/Ztqing4Sci"
+  # Must end with "/". The Chinese homepage links to the same URL with "zh/" appended.
+  homepage: "https://ztqing.github.io/"
+tagline:
+  en: "Open research in computer vision and artificial intelligence — papers, code, and resources."
+  zh: "聚焦计算机视觉与人工智能研究，开放论文、代码与实验资源。"
+meta:
+  en:
+    title: "Ztqing4Sci · Open Research in Computer Vision and AI"
+    description: "Open research in computer vision and artificial intelligence — papers, code, and resources."
+  zh:
+    title: "Ztqing4Sci · 计算机视觉与人工智能研究"
+    description: "聚焦计算机视觉与人工智能研究，开放论文、代码与实验资源。"
+og:
+  # Root-relative image path: /images/... resolves under public/, /<slug>/... under papers/<slug>/.
+  image: "/icassp2026-prism/static/images/og-preview.jpg"
+  image_width: 1200
+  image_height: 575
+ui:
+  en:
+    skip_link: "Skip to main content"
+    header_links_label: "External links"
+    link_github: "GitHub"
+    link_homepage: "Homepage"
+    lang_switch_text: "中"
+    lang_switch_label: "Switch to Chinese"
+    theme_system: "Theme: System (click to switch)"
+    theme_light: "Theme: Light (click to switch)"
+    theme_dark: "Theme: Dark (click to switch)"
+    page_title: "Publications"
+    action_project: "Project"
+    action_paper: "Paper"
+    action_code: "Code"
+    footer_nav_label: "Footer links"
+    back_to_top: "Back to top"
+    copyright: "© 2026 Ztqing4Sci · Open Research in Computer Vision and AI"
+    not_found_title: "Page not found"
+    not_found_document_title: "Page Not Found · Ztqing4Sci"
+    not_found_text: "The page you are looking for does not exist or has moved. Return to the homepage to browse papers, code, and resources."
+    not_found_home_en: "English Home"
+    not_found_home_zh: "中文主页"
+  zh:
+    skip_link: "跳到主要内容"
+    header_links_label: "外部链接"
+    link_github: "GitHub"
+    link_homepage: "个人主页"
+    lang_switch_text: "EN"
+    lang_switch_label: "切换为英文"
+    theme_system: "主题：跟随系统（点击切换）"
+    theme_light: "主题：浅色（点击切换）"
+    theme_dark: "主题：深色（点击切换）"
+    page_title: "论文列表"
+    action_project: "项目主页"
+    action_paper: "论文"
+    action_code: "代码"
+    footer_nav_label: "页脚链接"
+    back_to_top: "返回顶部"
+    copyright: "© 2026 Ztqing4Sci · 计算机视觉与人工智能研究"
+    not_found_title: "页面未找到"
+    not_found_document_title: "页面未找到 · Ztqing4Sci"
+    not_found_text: "你访问的页面不存在或已移动。返回主页可浏览论文、代码与实验资源。"
+    not_found_home_en: "English Home"
+    not_found_home_zh: "中文主页"

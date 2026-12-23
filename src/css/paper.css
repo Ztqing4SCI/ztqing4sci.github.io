@@ -275,7 +275,7 @@
   font-weight: 600;
 }
 
-/* Added by shared/lightbox.js only when the dialog enhancement is available. */
+/* Added by /assets/js/lightbox.js only when the dialog enhancement is available. */
 .paper-figure img[data-lightbox-ready] {
   cursor: zoom-in;
 }
