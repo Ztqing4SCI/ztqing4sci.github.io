@@ -34,7 +34,6 @@ points crawlers to `sitemap.xml`, which lists both homepages with `en`, `zh-CN` 
 │   └── static/images/             # Body figures (WebP) and og-preview.jpg
 ├── robots.txt                     # Crawl rules and sitemap URL
 ├── sitemap.xml                    # Page URLs and homepage hreflang alternates
-├── .nojekyll                      # Skip Jekyll processing on GitHub Pages
 ├── .gitignore                     # Ignores local build and editor artifacts
 ├── LICENSE                        # MIT license
 └── .github/workflows/static.yml   # GitHub Actions build and Pages deployment

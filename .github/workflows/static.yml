@@ -40,7 +40,7 @@ jobs:
           shopt -s nullglob
 
           site_dir="_site"
-          public_files=(index.html 404.html .nojekyll robots.txt sitemap.xml)
+          public_files=(index.html 404.html robots.txt sitemap.xml)
           forbidden_paths=(README.md AGENTS.md LICENSE .github .gitignore .agents _site shared/shared)
 
           # Fail before touching the output directory when a required public source is absent.
@@ -89,7 +89,6 @@ jobs:
           required_outputs=(
             index.html
             404.html
-            .nojekyll
             robots.txt
             sitemap.xml
             zh/index.html

@@ -33,9 +33,9 @@ requests override these rules, so note any difference in the handoff.
 
 - Do not create, edit or commit `_site/`. `.github/workflows/static.yml` rebuilds it from scratch on
   each deployment, triggered by pushes to `master` or manual dispatch.
-- The artifact contains only root-level `index.html`, `404.html`, `.nojekyll`, `robots.txt` and
-  `sitemap.xml`; everything under `shared/`; and every root-level non-hidden directory with an
-  `index.html`, except `shared` and `_site`. This includes `zh/` and each paper directory.
+- The artifact contains only root-level `index.html`, `404.html`, `robots.txt` and `sitemap.xml`;
+  everything under `shared/`; and every root-level non-hidden directory with an `index.html`, except
+  `shared` and `_site`. This includes `zh/` and each paper directory.
 - `README.md`, `AGENTS.md`, `LICENSE`, `.github/`, `.gitignore`, `.agents/`, `_site/` and
   `shared/shared` must never appear in the artifact. Hidden directories and directories without
   `index.html` are never copied. The workflow fails before publishing when a required source or
