@@ -1,67 +1,134 @@
 # AGENTS.md
 
-本文件约束在本仓库工作的本地编码 Agent。动手前先读相关文件与 `.agents/MEMORY.md`；与用户当轮明确要求冲突时，以用户要求为准，并在交付中说明差异。
+Hard constraints for coding agents in this repository. Read the relevant files first; user
+requests override these rules, so note any difference in the handoff.
 
-## 设计系统与资源
+## Design System
 
-- 遵循仓库现有的 **folio-design v1.1** 与 `shared/` 的实现。用户当轮明确变更优先于规范默认值；不得借重构之机改动无关的视觉层或容器样式。
-- 只使用原生 HTML、CSS、JavaScript、内联 SVG 与本地资产。禁止引入外部框架、图标库、字体服务、CDN 或远程脚本，例如 Bulma、FontAwesome、jQuery、Google Fonts。
-- 全站颜色、圆角、间距与交互状态优先复用 `shared/tokens.css`、`shared/base.css`；论文页样式由 `shared/paper.css` 承载，论文图片放各自目录的 `static/images/`。
-- 修改 `shared/` 下任一 CSS 或 JS 后，同步递增全站所有实际引用的 `?v=`。当前版本为 `1.1.2`，各页版本必须一致；模板、注释与文档中的示例路径不写查询参数。
-- 不改写与当轮任务无关的文件，不顺带调整格式、重排代码或清理未要求处理的既有内容。
+- Follow `folio-design` v1.1.1 and the shared implementation in `shared/`. User instructions override
+  defaults; never use a refactor to change unrelated visual layers or container styles.
+- Use native HTML, CSS, JavaScript, inline SVG and local assets only. No external frameworks, icon
+  libraries, font services, CDNs or remote scripts (Bulma, FontAwesome, jQuery, Google Fonts).
+- Reuse variables from `shared/tokens.css` and components from `shared/base.css`. Paper styles live
+  in `shared/paper.css`; paper figures live in the paper directory's `static/images/`.
+- Preserve existing theme and lightbox behavior, and keep pages and figures readable without
+  JavaScript. Do not rewrite unrelated files, reformat untouched code or clean up unrequested content.
 
-## 双静态路由
+## Static Routes
 
-- `/`（`index.html`）为默认英文页，`/zh/`（`zh/index.html`）为独立的中文静态页。仓库不存在前端 I18N、文案字典、浏览器语言检测、自动跳转或语言偏好存储。
-- 语言切换是纯静态链接：英文页指向 `/zh/`，中文页指向 `/`，禁用 JavaScript 时仍可用。两份主页的元数据、品牌、导航、页脚与共有内容同步维护，不得只改一侧。
-- 两份主页各自声明完整的 `<title>`、描述、canonical、`og:url`、`og:locale` 与 `hreflang`（`en` 指向 `/`，`zh-CN` 指向 `/zh/`，`x-default` 指向 `/`），并各自维护静态论文卡片与文案。
-- 新增或修改论文卡片时，同时更新 `index.html` 与 `zh/index.html` 的对应条目，并保持相对路径各自正确：英文页站内路径以 `./` 开头，中文页以 `../` 开头。
-- `404.html` 使用根绝对路径引用 `/shared/` 资源；改动共享资源版本时一并更新。
+- `/` (`index.html`) is the default English page; `/zh/` (`zh/index.html`) is an independent Chinese
+  static page. There is no front-end I18N, copy dictionary, browser-language detection, redirect or
+  language preference storage; the `/` ↔ `/zh/` switch is a static link that works without JavaScript.
+- Each homepage is a complete document with its own `<title>`, description, canonical, `og:url`,
+  `og:locale` and `hreflang` alternates (`en` → `/`, `zh-CN` → `/zh/`, `x-default` → `/`), plus its
+  own static paper cards and copy. Keep both homepages in sync; nothing is swapped by script.
+- A paper-card change edits both `index.html` and `zh/index.html` in the same change. English paths
+  use `./`, Chinese paths `../`; Chinese cards keep venue, title and author names in English and
+  translate only summaries, button labels and image alt text.
+- `404.html` is a bilingual custom not-found page with `English Home` (`/`) and `中文主页` (`/zh/`)
+  links and `noindex`. It loads `/shared/` styles and `theme.js` through root-absolute URLs so
+  missing paths at any depth resolve them, and it never enters the sitemap.
 
-## 部署与论文目录
+## Deployment and Paper Directories
 
-- 不手动创建、修改或提交 `_site/`。它由 `.github/workflows/static.yml` 在每次部署时重建、上传并发布。
-- 工作流只发布根级公开文件（`index.html`、`404.html`、`.nojekyll`、`robots.txt`、`sitemap.xml`）、`shared/`，以及根级非隐藏且含 `index.html` 的子目录。`README.md`、`AGENTS.md`、`LICENSE`、`.github/`、`.gitignore`、`.agents/` 与 `_site/` 不得进入产物。
-- 每篇论文放在仓库根一级的 `<venue><year>-<name>/` 目录（如 `icassp2026-prism/`），目录内必须有 `index.html`，图片放 `static/images/`。无 `index.html` 的目录与隐藏目录不会被部署。
-- 新增论文时同步更新 `sitemap.xml`，只列真实可访问的页面 URL；`404.html` 不列入站点地图。部署配置不含论文目录清单，论文目录按上述规则自动收录。
+- Do not create, edit or commit `_site/`. `.github/workflows/static.yml` rebuilds it from scratch on
+  each deployment, triggered by pushes to `master` or manual dispatch.
+- The artifact contains only root-level `index.html`, `404.html`, `.nojekyll`, `robots.txt` and
+  `sitemap.xml`; everything under `shared/`; and every root-level non-hidden directory with an
+  `index.html`, except `shared` and `_site`. This includes `zh/` and each paper directory.
+- `README.md`, `AGENTS.md`, `LICENSE`, `.github/`, `.gitignore`, `.agents/`, `_site/` and
+  `shared/shared` must never appear in the artifact. Hidden directories and directories without
+  `index.html` are never copied. The workflow fails before publishing when a required source or
+  output is missing, no public page directory exists, or a forbidden path appears.
+- Each paper is a root-level `<venue><year>-<name>/` directory with an `index.html`; images go in
+  `static/images/`. The workflow has no paper list and verifies every discovered `index.html`
+  reaches `_site/`.
+- `sitemap.xml` lists only real, reachable pages: `/`, `/zh/` and each existing paper page, with
+  `en`, `zh-CN` and `x-default` alternates on the homepages. `404.html` is never listed; adding a
+  paper updates it in the same change.
 
-## 版本控制与交付
+## Shared Asset Versions
 
-- 未经用户明确确认，不执行 `git commit`、`git push`、打标签或重写提交记录；改动留在工作树供审阅。
-- 不删除、不覆盖用户已有改动。交付时列出改动文件、实际执行的命令与结果，不以“已验证”代替证据。
+- Every real `href` or `src` reference to `shared/*.css` or `shared/*.js` must carry `?v=X.Y.Z`, and
+  every page must use the exact same version. Read the current value from `index.html`; docs state
+  the rule, not a literal version.
+- When any file under `shared/` changes, increment the version in the same change in every HTML
+  page: `index.html`, `zh/index.html`, `404.html` and all `*/index.html` pages (including
+  `icassp2026-prism/index.html`). New paper pages copied from the template use that version.
+- Homepages and paper pages use relative shared paths (`./shared/...` or `../shared/...`); `404.html`
+  uses root-absolute `/shared/...`. Template comments and example paths omit the query string.
 
-## 本地预览与自检
+## Local Preview and Checks
 
-在仓库根启动纯静态预览，无需安装依赖或构建：
+Preview from the repository root with `python3 -m http.server 8000`, then open `/`, `/zh/`,
+`/icassp2026-prism/` and `/404.html`. Run the checks that cover the change before handoff:
 
 ```bash
-python3 -m http.server 8000
-# 访问 http://localhost:8000/、/zh/、/icassp2026-prism/ 与 /404.html
-```
-
-交付前按改动范围执行以下可运行检查：
-
-```bash
-# XML 合法性
+# XML validity
 xmllint --noout sitemap.xml
 
-# 共享资源引用必须全部携带当前版本（当前 1.1.2）
-grep -RnoE 'shared/[A-Za-z0-9._-]+\?v=[0-9]+\.[0-9]+\.[0-9]+' index.html zh/index.html 404.html icassp2026-prism/index.html
+# Real shared CSS/JS references in index.html, 404.html and all */index.html
+# must use one valid ?v=X.Y.Z; HTML comments are ignored.
+python3 - <<'PY'
+import glob, re
+from html.parser import HTMLParser
+from urllib.parse import parse_qs, urlsplit
 
-# 工作树清洁度与空白错误
+SHARED = re.compile(r"^(?:(?:\.{1,2})?/)*shared/[^/]+\.(?:css|js)$")
+VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
+
+class Refs(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True); self.refs = []
+    def handle_starttag(self, tag, attrs):
+        self.refs += [v for k, v in attrs if k in ("href", "src") and v]
+    handle_startendtag = handle_starttag
+
+pages = ["index.html", "404.html", *sorted(glob.glob("*/index.html"))]
+seen, problems = {}, []
+for page in pages:
+    try:
+        parser = Refs(); parser.feed(open(page, encoding="utf-8").read())
+    except OSError as error:
+        problems.append(f"{page}: {error}"); continue
+    matched = 0
+    for raw in parser.refs:
+        url = urlsplit(raw)
+        if not SHARED.match(url.path): continue
+        matched += 1
+        values = parse_qs(url.query).get("v", [])
+        if len(values) == 1 and VERSION.match(values[0]):
+            seen.setdefault(values[0], []).append(f"{page}: {raw}"); continue
+        problems.append(f"{page}: bad or missing ?v=X.Y.Z on {raw}")
+    if not matched: problems.append(f"{page}: no shared CSS/JS reference")
+if len(seen) > 1:
+    problems.append("Shared versions differ: " + ", ".join(f"?v={v}" for v in sorted(seen)))
+if problems: raise SystemExit("\n".join(problems))
+version = next(iter(seen))
+print(f"OK: {len(seen[version])} shared CSS/JS references in {len(pages)} pages use ?v={version}.")
+PY
+
+# Working tree cleanliness
 git diff --check
 git status --short
 ```
 
-- 改动部署工作流时，在临时副本或仓库根执行 Build 步骤的 shell：公开产出与当前必需项齐全，禁止项不出现，测试后删除 `_site/` 与临时夹具。
-- 改动页面时，在浏览器检查 `/`、`/zh/`、论文页与 `/404.html` 的双主题、窄屏布局、控制台报错与共享资源版本参数。
+- After workflow changes, run its Build shell in a temporary copy or the repo root; verify required
+  outputs exist and forbidden paths are absent, then remove `_site/` and fixtures.
+- After page changes, check `/`, `/zh/`, the paper page and `/404.html` in a browser across both
+  themes and narrow widths for console errors and asset versions.
 
-## 文档地图
+## Version Control and Handoff
 
-| 文件 | 内容 |
+- Without explicit approval, do not commit, push, tag or rewrite history. Leave changes in the tree.
+- Do not delete or overwrite existing user changes. Report changed files, the exact commands run and
+  their actual results; evidence, not "verified".
+
+## Documentation Map
+
+| File | Contents |
 | --- | --- |
-| `README.md` | 站点介绍、目录结构、设计系统、新增论文步骤与本地预览 |
-| `.github/workflows/static.yml` | 干净部署产物规则与发布流程 |
-| `shared/` | 全站令牌、基础与论文样式、主题与 Lightbox 脚本 |
-| `.agents/MEMORY.md` | 项目约定、设计细节与踩坑记录 |
-| `LICENSE` | MIT 许可证文本 |
+| `README.md` | Site overview, routes, layout, design, adding a paper, preview |
+| `.github/workflows/static.yml` | Allowlisted `_site/` build and Pages deployment |
+| `shared/` | Tokens, base and paper styles, theme and lightbox scripts |
+| `sitemap.xml` | Public page URLs and homepage `hreflang` alternates |
