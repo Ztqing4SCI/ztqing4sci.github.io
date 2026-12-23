@@ -47,6 +47,7 @@
   <link rel="stylesheet" href="/assets/css/tokens.css">
   <link rel="stylesheet" href="/assets/css/base.css">
   <link rel="stylesheet" href="/assets/css/paper.css">
+  <link rel="stylesheet" href="/assets/css/site-compat.css">
   <noscript>
     <style>
       /* Progressive enhancement: theme cycling and clipboard copy need JavaScript, so hide these controls when scripting is unavailable. Figures stay fully visible (the lightbox is optional). */
@@ -54,7 +55,9 @@
       .copy-bibtex-btn { display: none !important; }
     </style>
   </noscript>
+  <script src="/assets/js/foliocompat.js"></script>
   <script defer src="/assets/js/theme.js"></script>
+  <script defer src="/assets/js/to-top.js"></script>
   <script defer src="/assets/js/lightbox.js"></script>
 </head>
 
@@ -62,7 +65,8 @@
   <!--
     Standard paper subpage template.
     Reuse: /assets/css/tokens.css, /assets/css/base.css, /assets/css/paper.css,
-    /assets/js/theme.js and /assets/js/lightbox.js (plus the zero-FOUC inline
+    /assets/css/site-compat.css, /assets/js/theme.js, /assets/js/foliocompat.js,
+    /assets/js/to-top.js and /assets/js/lightbox.js (plus the zero-FOUC inline
     boot injected by the build in place of the placeholder comment above).
     Copy this directory to papers/<slug>/ and replace
     the paper content and the static/images/ assets; keep the shared
@@ -323,30 +327,6 @@
         });
       }
 
-      // ---------- Lightweight back-to-top control ----------
-      var toTop = document.getElementById('to-top');
-      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-      function syncToTopVisibility() {
-        if (!toTop) return;
-        if (window.scrollY > 320) {
-          toTop.classList.add('is-visible');
-        } else {
-          toTop.classList.remove('is-visible');
-        }
-      }
-
-      if (toTop) {
-        syncToTopVisibility();
-        window.addEventListener('scroll', syncToTopVisibility, { passive: true });
-        toTop.addEventListener('click', function () {
-          if (reduceMotion.matches) {
-            window.scrollTo(0, 0);
-          } else {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        });
-      }
     })();
   </script>
 </body>

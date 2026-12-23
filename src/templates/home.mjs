@@ -2,7 +2,10 @@
  * Homepage document renderer: one complete static HTML document per language,
  * driven entirely by validated data/site.yml and data/papers.yml. Every
  * visible string comes from the data files; every data value is escaped.
- * Pure functions; no I/O, no time or randomness.
+ * Stylesheets arrive in Folio order via renderHead: tokens, base, card-row,
+ * then the organisation-specific overrides. The shared theme storage segment
+ * runs synchronously before the deferred vendor controller. Pure functions;
+ * no I/O, no time or randomness.
  */
 import { escapeHtml } from './html.mjs';
 import { icon } from './icons.mjs';

@@ -13,7 +13,7 @@ live in [CONTENT.md](./CONTENT.md).
   lives in `data/site.yml` under `ui.en` / `ui.zh`; both maps must have exactly
   the same keys, equal to `UI_KEYS` (20 keys) in `scripts/lib/data.mjs`. A new
   string goes into both maps, `UI_KEYS` and the template together. Theme button
-  labels are read by `src/js/theme.js` from the button's `data-label-*`
+  labels are read by `src/js/vendor/theme.js` from the button's `data-label-*`
   attributes — never hard-code them in JavaScript.
 - `src/templates/` holds pure ESM functions over validated data: no I/O, no
   time or randomness, no reading files. `scripts/build.mjs` reads files.
@@ -25,10 +25,19 @@ live in [CONTENT.md](./CONTENT.md).
 Requires Node.js 20 or newer and npm.
 
 ```bash
-npm ci              # install dependencies from package-lock.json (only js-yaml)
-npm run check       # validate data/*.yml and paper-page discovery
-npm run build       # validate again, render everything in memory, then replace dist/
+npm ci                       # install dependencies from package-lock.json (only js-yaml)
+npm run check                # validate data/*.yml and paper-page discovery
+npm run build                # validate again, render everything in memory, then replace dist/
+npm run sync-folio           # refresh managed Folio CSS/JS from the tag in folio.json
+npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 ```
+
+- `npm run sync-folio` needs network access to `raw.githubusercontent.com` and
+  uses Node 20+ built-in `fetch`, with no added dependencies. Omitted, empty or
+  whitespace-only tag arguments use `folio.json`; non-empty tags are trimmed and
+  validated. Every download is validated in memory before any asset or the
+  configuration is written. Network, empty-body or schema failures exit
+  non-zero without local changes.
 
 - `scripts/check-data.mjs` prints warnings and every error (`data/site.yml →
   ui.zh.page_title：reason`), exits 1 on errors, and prints one summary line on
@@ -45,26 +54,44 @@ npm run build       # validate again, render everything in memory, then replace 
 
 ## Assets and `?v=<hash>`
 
-- `ASSETS` in `scripts/build.mjs` registers five outputs:
-  `src/css/{tokens,base,paper}.css` → `assets/css/...` and
-  `src/js/{theme,lightbox}.js` → `assets/js/...`. Each is emitted with a
-  content version: the first 8 hex digits of the SHA-256 of the file's UTF-8
-  content. Never hand-write a version.
+- `ASSETS` in `scripts/build.mjs` registers nine outputs, matching the counts in
+  `README.md`: five stylesheets (`vendor/tokens.css`, `vendor/base.css`,
+  `vendor/card-row.css`, `vendor/paper.css` and `site-compat.css`) and four
+  scripts (`vendor/theme.js`, `vendor/to-top.js`, `foliocompat.js` and
+  `vendor/lightbox.js`). The vendor sources live under `src/css/vendor/` and
+  `src/js/vendor/`; the compatibility sources live directly under `src/`.
+  Each output is emitted with a content version: the first 8 hex digits of the
+  SHA-256 of the file's UTF-8 content. Never hand-write a version. The
+  compatibility assets are public under `/assets/`; no old `/assets/` name is
+  removed or renamed. Homepages load styles in the order tokens → base →
+  card-row → site-compat; 404 uses tokens → base → site-compat. Those pages
+  load only the synchronous `foliocompat.js` preference-mirror segment, then
+  the deferred `theme.js` controller. PRISM loads tokens → base → paper →
+  site-compat and, in order, synchronous `foliocompat.js`, deferred `theme.js`
+  → `to-top.js` → `lightbox.js`. `to-top.js` serves the existing `#to-top`
+  button; PRISM's inline script only handles BibTeX copying.
 - Templates and paper pages obtain asset URLs only through `assetUrl()` in
   `src/templates/chrome.mjs`; a missing or malformed version throws. Never emit
   a bare `/assets/...` URL in a real `href`/`src`.
-- `src/js/theme-boot.js` is inlined into every generated page head and into
-  every paper page at build time. It is never written to `dist/` as a separate
-  asset. It must stay non-empty and must never contain `</script` (any case).
+- `src/js/vendor/theme-boot.js` is inlined into every generated page head and
+  into every paper page at build time. It is never written to `dist/` as a
+  separate asset. It must stay non-empty and must never contain `</script`
+  (any case). Do not edit the vendor copy; keep it in sync with `theme.js`
+  through `npm run sync-folio`. The build keeps the vendor boot verbatim and
+  prepends a guarded legacy-key compatibility block before it in the inline
+  theme boot (including 404 and free paper pages). Keep that wrapper in the
+  build, outside the vendor tree; it removes only invalid legacy values before
+  boot reads, so a valid `folio.theme` still applies to the first paint.
 
 ## Free paper pages
 
 - A paper project page is `papers/<slug>/index.html`; `<slug>` is kebab-case
   and matches the `id` in `data/papers.yml`. Its images live in its own
   `papers/<slug>/static/images/` and are referenced relatively (`static/images/...`).
-- The source is free-form HTML: keep its content, inline scripts, BibTeX,
-  figures and footer. The build only rewrites assets, injects the boot script
-  and validates the theme button.
+- The source is free-form HTML: keep its content, inline BibTeX-copy script,
+  BibTeX, figures and footer. Back-to-top behaviour belongs to `to-top.js`,
+  not a second inline listener. The build only rewrites assets, injects the
+  boot script and validates the theme button.
 - The source must contain exactly one literal `<!-- THEME_BOOT -->` placeholder
   where the synchronous boot script belongs (0 → missing, >1 → duplicate,
   both fail the build).
@@ -77,10 +104,30 @@ npm run build       # validate again, render everything in memory, then replace 
   build; the final HTML is re-audited for unversioned `/assets/` or doubled
   `?v=` queries.
 - The `.theme-toggle` button start tag must carry three non-empty attributes:
-  `data-label-system`, `data-label-light`, `data-label-dark`. Missing or empty
-  values fail the build.
-- `theme.js` targets `.theme-toggle` (plus inline boot) and keeps the storage
-  key `ztqing4sci.theme`; boot and controller parsing rules must stay in sync.
+  `data-label-system`, `data-label-light`, `data-label-dark` (also supply
+  `data-label-*` on any new Folio toggle: the vendor controller selects both
+  `[data-theme-toggle]` and `.theme-toggle`). Missing or empty `data-label-*`
+  values on the paper page's button fail the build.
+- The inline boot fallback and managed `theme.js` use `folio.theme`. The local
+  `foliocompat.js` script is a synchronous, parser-ordered head segment that
+  runs **before** the deferred controller on its first visit. It selects a
+  valid stored `ztqing4sci.theme`, otherwise a valid `folio.theme`, then mirrors
+  that selection to both keys to keep one shared preference. Missing or invalid
+  values fall back to the controller's default. Do not turn it into a second
+  controller or load it before the head bootstrap.
+- After the controller initialises, it exclusively owns the click cycle,
+  system changes, persisted state and Folio's public read-only API. The adapter
+  mirrors the actual controller preference into the legacy key on
+  `folio:themechange`; it never calls an unavailable setter or manufactures a
+  second legacy change event. `FolioTheme.getPreference()` and
+  `getResolvedTheme()` are the source for the read-only `Ztqing4SciTheme`
+  methods defined in `src/templates/chrome.mjs`, and `window` exposes
+  `ztqing4sci:themechange` as a listener that forwards `folio:themechange`.
+  For a same-page legacy-key storage event, the earlier adapter listener first
+  mirrors that update to `folio.theme`; the one vendor listener then performs
+  the normal render and notification. Never add redundant controller state,
+  competing click handlers or vendor patches. Site-specific logic and brand
+  names stay outside the vendor theme files.
 
 ## Data rules
 
@@ -116,15 +163,28 @@ npm run build       # validate again, render everything in memory, then replace 
 
 ## Design
 
-- Follow `folio-design` v1.1.1. `src/css/tokens.css` is the single source of
-  truth for colours, radii, typography and layout widths; `base.css` holds the
-  shared chrome, `.page-intro`, paper cards and footer; `paper.css` holds the
-  840px paper template. Do not change existing token values, button/card/footer
-  geometry, theme/language control values, or the 960px / 840px measures.
+- Follow `folio-design` v1.2.0. Never hand-edit `src/css/vendor/*` or
+  `src/js/vendor/*`: the source repository, tag, base path and eight
+  source → target mappings live in `folio.json`, and `npm run sync-folio`
+  writes the managed files with a `Managed by folio-design` header. For a
+  canonical or upstream asset upgrade, use `npm run sync-folio -- <tag>` or
+  dispatch the `folio-sync` workflow, never patch vendor in place.
+  `src/css/vendor/tokens.css` remains the single source of truth for colours,
+  radii, typography and layout widths; `vendor/base.css` holds the shared
+  reset, chrome, controls, figure frame and back-to-top; `vendor/card-row.css`
+  holds the horizontal paper card; `vendor/paper.css` holds the 840px paper
+  template. `src/css/site-compat.css` follows managed styles and owns only
+  the established organisation presentation adjustments (full-height 404,
+  Chinese card-title tracking, original favicon at narrow widths, PRISM footer
+  clearance/inset). Do not move those overrides into vendor or change token
+  values, button/card/footer geometry, theme/language controls, or the 960px /
+  840px measures.
 - Head order is a hard contract: charset → viewport → `theme-color` → inline
   boot script → title/meta/canonical/hreflang → Open Graph/Twitter → favicon →
-  tokens.css → base.css → noscript → deferred theme script. Homepages and 404
-  load only tokens.css, base.css and theme.js (no paper.css, no lightbox.js).
+  stylesheets (homepage: tokens → base → card-row → site-compat; 404: tokens →
+  base → site-compat) → noscript → synchronous site compatibility script →
+  deferred theme script. PRISM follows the paper order documented under Assets.
+  Neither homepages nor 404 load `paper.css`, `to-top.js` or `lightbox.js`.
 - The 404 page is minimal: brand + one theme toggle in the header (no language
   link or external links), bilingual title/messages and English Home /
   中文主页 buttons, English shared footer, `noindex`, no canonical/hreflang/OG.
@@ -137,6 +197,13 @@ npm run build       # validate again, render everything in memory, then replace 
   dependencies beyond the pinned `js-yaml`. `.github/workflows/pages.yml` is
   the only Pages workflow and `dist/` is the only build output directory;
   do not add alternative deployment workflows or generated output folders.
+  The PRISM route remains `/icassp2026-prism/`, emitted from
+  `dist/icassp2026-prism/index.html`. `.github/workflows/folio-sync.yml`
+  runs on `repository_dispatch` (type `folio-sync`) and `workflow_dispatch`,
+  validates with `npm run check && npm run build`, and opens a pull request
+  from `chore/sync-folio-design` to `master`. It never merges or deploys. The
+  dispatch tag is passed through an environment variable and explicitly quoted;
+  `peter-evans/create-pull-request@v7` opens the PR only after checks pass.
 - Check `git status --short --branch` before editing and never revert or
   overwrite unrelated user changes. Leave changes unstaged unless the user asks
   otherwise. Agents do not commit, push, tag or rewrite history on their own.

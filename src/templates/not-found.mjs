@@ -14,7 +14,7 @@ import { escapeHtml } from './html.mjs';
 import { FAVICON_DATA_URI } from './icons.mjs';
 import { renderThemeToggle, renderFooter, assetUrl } from './chrome.mjs';
 
-/** 404-only layout migrated from the former hand-written 404.html. */
+/** Site-specific layout and Folio overrides follow the managed stylesheets. */
 const NOT_FOUND_STYLE = `  <style>
     /* 404-only layout. Colour, radius, typography, buttons, header and footer
        come from base.css. */
@@ -106,7 +106,7 @@ const NOT_FOUND_STYLE = `  <style>
  *
  * @param {{data: object, bootScript: string, assetVersions: Record<string, string>}} context
  *   `data` is the validated data map (reads data.site); `bootScript` is the
- *   raw inline theme boot script from src/js/theme-boot.js; `assetVersions`
+ *   raw inline theme boot script from src/js/vendor/theme-boot.js; `assetVersions`
  *   maps each built CSS/JS path to its content hash.
  * @returns {string} Full HTML document starting with <!DOCTYPE html>.
  */
@@ -147,10 +147,12 @@ ${boot}
 
   <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/tokens.css'))}">
   <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/base.css'))}">
+  <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/site-compat.css'))}">
 
   <noscript><style>.theme-toggle{display:none !important}</style></noscript>
 
   <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/theme.js'))}"></script>
+  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/foliocompat.js'))}"></script>
 
 ${NOT_FOUND_STYLE}
 </head>

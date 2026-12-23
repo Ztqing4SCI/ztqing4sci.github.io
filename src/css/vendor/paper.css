@@ -1,5 +1,6 @@
+/* Managed by folio-design (folio-design/v1.2.0). Do not edit directly. */
 /*
- * Ztqing4Sci shared paper template (v1.0). Load after tokens.css and base.css.
+ * Folio Design shared paper stylesheet. Load after tokens.css and base.css.
  * Every paper subpage reuses this file; only paper-specific content and asset
  * paths belong to the page itself.
  *
@@ -275,7 +276,7 @@
   font-weight: 600;
 }
 
-/* Added by /assets/js/lightbox.js only when the dialog enhancement is available. */
+/* Added by the shared lightbox.js only when the dialog enhancement is available. */
 .paper-figure img[data-lightbox-ready] {
   cursor: zoom-in;
 }
@@ -334,47 +335,9 @@
   color: var(--text-secondary);
 }
 
-/* ============ Back-to-top control ============ */
-.to-top {
-  position: fixed;
-  right: 1.5rem;
-  bottom: 1.5rem;
-  z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background-color: var(--surface);
-  color: var(--text-secondary);
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity var(--motion-fast), visibility var(--motion-fast), color var(--motion-fast),
-    background-color var(--motion-fast), border-color var(--motion-fast);
-}
-
-.to-top.is-visible {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-}
-
-.to-top:hover {
-  border-color: var(--border-strong);
-  background-color: var(--bg-subtle);
-  color: var(--text);
-}
-
-.to-top .icon {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-/* Keep the floating back-to-top control clear of the footer links while the
-   960px container still meets the viewport edge (below 1088px). */
+/* Keep the floating scroll-up control (styled in base.css) clear of the
+   footer links while the 960px container still meets the viewport edge
+   (below 1088px). */
 @media screen and (max-width: 1088px) {
   .site-footer .footer-links {
     margin-right: 3rem;
@@ -540,7 +503,6 @@ html.lightbox-open {
   }
 
   .site-header,
-  .to-top,
   .copy-bibtex-btn,
   .skip-link,
   dialog.lightbox {
@@ -642,10 +604,5 @@ html.lightbox-open {
   .bibtex-code {
     padding: 0.875rem 1rem;
     font-size: 0.75rem;
-  }
-
-  .to-top {
-    right: 1rem;
-    bottom: 1rem;
   }
 }

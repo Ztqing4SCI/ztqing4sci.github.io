@@ -56,7 +56,8 @@ export function assetUrl(assetVersions, assetPath) {
 
 /**
  * Render the single three-state theme toggle button. Labels come from the
- * ui map and are read by /assets/js/theme.js through data-label-*.
+ * ui map and are read by src/js/vendor/theme.js (and the site compatibility
+ * adapter) through data-label-*.
  *
  * @param {Record<string, string>} ui The ui.en or ui.zh map.
  * @returns {string}
@@ -73,7 +74,12 @@ export function renderThemeToggle(ui) {
  * Render everything that lives inside <head> for a homepage document.
  * Order is a hard contract: charset -> viewport -> theme-color -> synchronous
  * theme boot script -> metadata -> icons -> stylesheets -> noscript ->
- * deferred theme script. Zero-FOUC needs the boot script before any CSS.
+ * preference-mirror script, then the deferred theme controller. The mirror
+ * aligns the stored keys before the single controller first reads them.
+ * The site read-only Ztqing4SciTheme exposes the vendor's real preference
+ * methods. Its legacy change event is a window listener forwarding the vendor
+ * detail, not another state.
+ * Zero-FOUC needs the boot script before any CSS.
  *
  * @param {{lang: 'en'|'zh', data: object, bootScript: string, assetVersions: Record<string, string>}} context
  * @returns {string}
@@ -133,9 +139,12 @@ export function renderHead({ lang, data, bootScript, assetVersions }) {
     '',
     `  <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/tokens.css'))}">`,
     `  <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/base.css'))}">`,
+    `  <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/card-row.css'))}">`,
+    `  <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/site-compat.css'))}">`,
     '',
     '  <noscript><style>.theme-toggle{display:none !important}</style></noscript>',
     '',
+    `  <script src="${escapeHtml(assetUrl(assetVersions, 'assets/js/foliocompat.js'))}"></script>`,
     `  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/theme.js'))}"></script>`,
   ].join('\n');
 }

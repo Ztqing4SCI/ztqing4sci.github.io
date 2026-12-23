@@ -1,0 +1,74 @@
+/*
+ * Ztqing4Sci overrides for Folio Design v1.2.0.
+ *
+ * Load after the managed tokens/base/card-row stylesheets on homepages and 404,
+ * or after tokens/base/paper on the PRISM page. This file is not managed by
+ * folio-sync. It keeps the approved organisation layout and the existing
+ * small-screen footer clearance when vendor rules change; it owns no tokens.
+ */
+
+/* 404 owns its full-height layout in its template. The vendor bilingual-404
+   rules target the personal-homepage variant, which this site does not use. */
+.not-found {
+  width: min(100% - 3rem, var(--layout-width));
+  margin-inline: auto;
+}
+
+.not-found__code {
+  font-size: 0.8125rem;
+}
+
+.not-found__title {
+  margin-top: 0.75rem;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.not-found__message {
+  max-width: 28rem;
+  color: var(--text-body);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.not-found__actions {
+  margin-top: 1.5rem;
+}
+
+/* Organisation cards keep their established Chinese title tracking. */
+html[lang="zh-CN"] .paper-card__title {
+  letter-spacing: -0.015em;
+}
+
+/* On homepages, retain the original favicon lockup at very narrow widths. */
+@media screen and (max-width: 340px) {
+  .brand--home .brand-name {
+    display: inline;
+  }
+}
+
+/* PRISM already clears the floating button inside .footer-links. Do not apply
+   the personal profile's extra bottom padding, which would move the footer. */
+.paper-main ~ .site-footer {
+  padding-bottom: 1.75rem;
+}
+
+@media (max-width: 1088px) {
+  .paper-main ~ .site-footer .footer-links {
+    margin-right: 3rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .not-found {
+    width: calc(100% - 2rem);
+  }
+
+  /* Keep the original near-edges inset. The vendor button also targets
+     #to-top; this unlayered selector wins over its layered fallback. */
+  .to-top {
+    right: 1rem;
+    bottom: 1rem;
+  }
+}

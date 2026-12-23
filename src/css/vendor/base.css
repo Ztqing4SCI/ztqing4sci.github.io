@@ -1,9 +1,13 @@
+/* Managed by folio-design (folio-design/v1.2.0). Do not edit directly. */
 /*
- * Ztqing4Sci shared base: reset, focus & skip link, sticky site header/footer,
- * ghost language link, single icon theme toggle, restrained neutral buttons,
- * venue badges, section headings, horizontal paper cards and the white
- * research-figure frame.
- * Load after /assets/css/tokens.css on every page.
+ * Folio Design shared base layer: reset, focus & skip link, sticky site
+ * header/footer, navigation and header links, ghost language toggle, theme
+ * toggle, restrained neutral buttons, venue badges, section headings, page
+ * intro, the white research-figure frame, back-to-top control, bilingual 404
+ * and basic print rules. Load after tokens.css on every page.
+ *
+ * Page-specific layouts (hero, timeline, card grid, paper column) live in the
+ * downstream stylesheet or in card-row.css / card-grid.css / paper.css.
  */
 
 /* ============ Reset & base ============ */
@@ -167,6 +171,14 @@ a:hover {
   padding-bottom: 0.5rem;
 }
 
+/* Brand + inline anchors or external links grouped on the left. */
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
 .brand {
   display: inline-flex;
   align-items: center;
@@ -222,21 +234,34 @@ a:hover {
   color: var(--text);
 }
 
-.header-tools {
+/* Inline section anchors (single-page home). */
+.primary-nav {
   display: flex;
   align-items: center;
-  gap: 0.25rem;
-  flex: none;
+  gap: 0.125rem;
 }
 
-/* Brand + lightweight external links (GitHub / Homepage) grouped on the left. */
-.header-left {
-  display: flex;
+.primary-nav a {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  min-width: 0;
+  height: 2rem;
+  padding: 0 0.5rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--motion-fast), background-color var(--motion-fast);
 }
 
+.primary-nav a:hover {
+  color: var(--text);
+  background-color: var(--hover-bg);
+}
+
+/* Lightweight external links (GitHub / Homepage) grouped next to the brand. */
 .header-links {
   display: flex;
   align-items: center;
@@ -270,13 +295,14 @@ a:hover {
   color: var(--text-muted);
 }
 
-@media (max-width: 640px) {
-  .header-links {
-    display: none;
-  }
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex: none;
 }
 
-/* Homepage-only ghost link (or button) that names the language it will switch to. */
+/* Homepage-only ghost control that names the language it will switch to. */
 .lang-toggle,
 .theme-toggle {
   display: inline-flex;
@@ -299,6 +325,8 @@ a:hover {
 }
 
 .lang-toggle {
+  /* 2.25rem keeps the single-glyph label (中) and the two-letter EN label at
+     the same width, so switching languages never shifts the header controls. */
   min-width: 2.25rem;
   padding: 0 0.5rem;
 }
@@ -368,7 +396,13 @@ a:hover {
   color: var(--text);
 }
 
-/* ============ Section heading with trailing hairline ============ */
+/* ============ Section headings ============ */
+/* Two equivalent trailing-hairline idioms share one row:
+ * - organisation pages render only the title; .section-head::after draws the rule.
+ * - single-page sites render a real <span class="section-rule"> plus an optional
+ *   .section-more link; :has(.section-rule) suppresses ::after so the hairline
+ *   is never doubled.
+ */
 .section-head {
   display: flex;
   align-items: center;
@@ -378,11 +412,13 @@ a:hover {
 
 .section-title {
   flex: none;
+  margin: 0;
   color: var(--text);
   font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
+  text-align: left;
 }
 
 .section-head::after {
@@ -392,9 +428,44 @@ a:hover {
   background-color: var(--border);
 }
 
-/* ============ Homepage intro ============ */
-/* Compact left-aligned page intro shared by both homepages: title, one grey
-   subtitle line and a hairline that leads straight into the paper cards. */
+.section-head:has(.section-rule)::after {
+  content: none;
+  display: none;
+}
+
+.section-rule {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 1px;
+  background-color: var(--border);
+}
+
+.section-more {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color var(--motion-fast);
+}
+
+.section-more:hover {
+  color: var(--accent-hover);
+}
+
+.section-more .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ============ Page intro ============ */
+/* Compact left-aligned page intro shared by list-style homepages: title, one
+   grey subtitle line and a hairline that leads straight into the cards. */
 .page-intro {
   padding-top: clamp(2rem, 4vw, 3rem);
   padding-bottom: clamp(1.125rem, 2.5vw, 1.5rem);
@@ -462,14 +533,14 @@ a:hover {
   text-transform: uppercase;
 }
 
-/* Neutral venue label, matching the personal homepage's .venue-tag. */
+/* Neutral venue label. */
 .venue-tag {
   font-weight: 600;
   letter-spacing: 0.045em;
   text-transform: uppercase;
 }
 
-/* Neutral general-purpose tag, matching the personal homepage's .tag. */
+/* Neutral general-purpose tag. */
 .tag {
   font-weight: 500;
   letter-spacing: 0.02em;
@@ -509,152 +580,47 @@ a:hover {
   filter: brightness(0.92) contrast(1.02);
 }
 
-/* ============ Paper cards (organization homepages) ============ */
-/*
- * Horizontal card: a white figure sheet on the left (36%) and text on the
- * right (64%). The card stacks image-over-text at 640px and below. Cards are
- * static HTML; several papers simply stack inside .paper-list.
- */
-.paper-list {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.paper-card {
-  display: grid;
-  grid-template-columns: 36% minmax(0, 1fr);
-  align-items: stretch;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background-color: var(--surface);
-  color: var(--text);
-}
-
-.paper-card__media {
-  display: flex;
-  min-width: 0;
-  border-right: 1px solid var(--border);
-  background-color: #FFFFFF;
-}
-
-/* The whole left column is one white sheet, dimmed as a unit in Dark. */
-[data-theme="dark"] .paper-card__media {
-  filter: brightness(0.92) contrast(1.02);
-}
-
-.paper-card__media-link {
-  display: flex;
+/* ============ Back to top ============ */
+.to-top {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  right: max(1.5rem, env(safe-area-inset-right, 0px));
+  bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  min-width: 0;
-  color: inherit;
-  text-decoration: none;
-}
-
-.paper-card__media-link:hover {
-  color: inherit;
-}
-
-/* The sheet colour is owned by .paper-card__media, so the inner frame is transparent. */
-.paper-card__media .figure-frame,
-[data-theme="dark"] .paper-card__media .figure-frame {
-  width: 100%;
-  background-color: transparent;
-  filter: none;
-}
-
-.paper-card__media-link .figure-frame {
-  transition: opacity var(--motion-fast);
-}
-
-.paper-card__media-link:hover .figure-frame {
-  opacity: 0.94;
-}
-
-/* Keep the ring inside the card's rounded, overflow-hidden edge. */
-.paper-card__media-link:focus-visible {
-  outline-offset: -2px;
-}
-
-.paper-card__body {
-  min-width: 0;
-  padding: 1.375rem 1.5rem;
-}
-
-.paper-card__title {
-  margin: 0.75rem 0 0.5rem;
-  color: var(--text);
-  /* Capped at 18px so the card heading stays strictly below the 22px h2. */
-  font-size: clamp(1.0625rem, 1.5vw, 1.125rem);
-  font-weight: 600;
-  line-height: 1.38;
-  letter-spacing: -0.015em;
-  overflow-wrap: break-word;
-  text-wrap: pretty;
-}
-
-.paper-card__title a {
-  color: var(--text);
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.18em;
-  transition: color var(--motion-fast), text-decoration-color var(--motion-fast);
-}
-
-.paper-card__title a:hover {
-  color: var(--text);
-  text-decoration-color: currentColor;
-}
-
-.paper-card__authors {
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
   color: var(--text-secondary);
-  font-size: 0.9375rem;
-  line-height: 1.75;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: pointer;
+  transition: opacity var(--motion-fast), visibility var(--motion-fast), color var(--motion-fast),
+    background-color var(--motion-fast), border-color var(--motion-fast);
 }
 
-/* Keep each author name intact; commas and spaces stay outside the spans. */
-.paper-card__authors .author {
-  white-space: nowrap;
+.to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
-.paper-card__authors .author strong {
+.to-top:hover {
   color: var(--text);
-  font-weight: 600;
+  background-color: var(--bg-subtle);
+  border-color: var(--border-strong);
 }
 
-/* Short abstract under the authors, matching the personal homepage body copy. */
-.paper-card__summary {
-  margin: 0.625rem 0 0;
-  color: var(--text-body);
-  font-size: 0.9375rem;
-  line-height: 1.7;
-}
-
-/* Actions always stay in a wrapping horizontal row — never a full-width stack. */
-.paper-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.625rem;
-  margin-top: 1.25rem;
-}
-
-@media (max-width: 640px) {
-  .paper-card {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .paper-card__media {
-    border-right: 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .paper-card__body {
-    padding: 1rem 1rem 1.125rem;
-  }
+.to-top .icon {
+  width: 1.125rem;
+  height: 1.125rem;
 }
 
 /* ============ Shared footer ============ */
@@ -700,7 +666,94 @@ a:hover {
   color: var(--text);
 }
 
+/* Below 1088px the fixed to-top button horizontally enters the footer content
+   band, so the footer reserves its height plus a 1.5rem gap at the bottom. */
+@media (max-width: 1088px) {
+  .site-footer {
+    padding-bottom: calc(1.75rem + 2.5rem + 1.5rem);
+  }
+}
+
+/* ============ Bilingual 404 ============ */
+.not-found-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.not-found {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-block: clamp(3rem, 10vw, 6rem);
+  text-align: center;
+}
+
+.not-found__code {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
+}
+
+.not-found__title {
+  margin: 0.75rem 0 0;
+  color: var(--text);
+  font-size: clamp(2rem, 5vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.not-found__title-zh {
+  margin: 0.375rem 0 0;
+  color: var(--text);
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+}
+
+.not-found__message {
+  max-width: 34rem;
+  margin: 0.75rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+.not-found__message + .not-found__message {
+  margin-top: 0.25rem;
+}
+
+.not-found__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.625rem;
+  margin-top: 1.75rem;
+}
+
 /* ============ Responsive chrome ============ */
+@media (max-width: 960px) {
+  .primary-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .header-links {
+    display: none;
+  }
+}
+
 @media (max-width: 600px) {
   .container {
     width: calc(100% - 2rem);
@@ -736,6 +789,13 @@ a:hover {
   .footer-inner {
     align-items: flex-start;
   }
+
+  .to-top {
+    right: 1rem;
+    bottom: 1rem;
+    right: max(1rem, env(safe-area-inset-right, 0px));
+    bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* Very narrow home headers keep the brand mark only so controls never wrap. */
@@ -750,7 +810,9 @@ a:hover {
    html[lang] gives these rules enough specificity to override component defaults. */
 html[lang="zh-CN"] .page-intro__title,
 html[lang="zh-CN"] .section-title,
-html[lang="zh-CN"] .paper-title {
+html[lang="zh-CN"] .paper-title,
+html[lang="zh-CN"] .paper-card__title,
+html[lang="zh-CN"] .project-card__title {
   letter-spacing: -0.01em;
 }
 
@@ -766,5 +828,47 @@ html[lang="zh-CN"] .paper-title {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ============ Basic print ============ */
+@media print {
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+
+  .site-header,
+  .theme-toggle,
+  .lang-toggle,
+  .to-top,
+  .skip-link {
+    display: none !important;
+  }
+
+  .site-footer {
+    padding-bottom: 1.75rem;
+  }
+
+  .paper-venue,
+  .venue-tag,
+  .tag {
+    color: #000000 !important;
+    background: #FFFFFF !important;
+    border-color: #555555 !important;
+  }
+
+  .figure-frame,
+  [data-theme="dark"] .figure-frame {
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #FFFFFF !important;
+    filter: none !important;
+  }
+
+  .figure-frame img {
+    filter: none !important;
   }
 }

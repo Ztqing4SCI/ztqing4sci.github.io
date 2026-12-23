@@ -1,9 +1,10 @@
+/* Managed by folio-design (folio-design/v1.2.0). Do not edit directly. */
 /*
- * Folio Design Tokens — single source of truth for colour, radius, typography
- * and layout widths. Pages consume these variables instead of hard-coding
- * values. Light is the default palette; Dark overrides via
- * [data-theme="dark"] on <html>, resolved by the inline boot script and
- * /assets/js/theme.js.
+ * Folio Design Tokens — shared single source of truth for colour, radius,
+ * typography, overlay and layout widths. Pages consume these variables
+ * instead of hard-coding values. Light is the default palette; Dark overrides
+ * via [data-theme="dark"] on <html>, resolved by the synchronous
+ * assets/js/theme-boot.js placed in <head> and the deferred assets/js/theme.js.
  */
 
 :root {
@@ -51,10 +52,8 @@
   --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Layout: the organization and personal homepages share one 960px axis
-     (--layout-width drives this site's chrome and cards; --page-width mirrors
-     the personal homepage's variable table); the paper column keeps its own
-     single 840px measure. */
+  /* Layout: site chrome and homepages share one 960px column; the paper
+     project page keeps its own single 840px measure. */
   --layout-width: 960px;
   --page-width: 960px;
   --paper-width: 840px;

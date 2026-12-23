@@ -3,7 +3,7 @@
  * Static site build for ztqing4sci.github.io (pure Node ESM, no bundler).
  *
  * Pipeline: validate data/*.yml -> read the inline theme boot script and the
- * five CSS/JS assets -> render both homepages, the 404 document, the free
+ * registered CSS/JS assets -> render both homepages, the 404 document, the free
  * paper pages, copied public/ and paper assets, sitemap.xml and robots.txt
  * entirely in memory -> only then replace dist/ atomically.
  *
@@ -11,8 +11,11 @@
  * dist/. Output is deterministic: no timestamps, randomness or environment
  * values; line endings are fixed "\n". Every CSS/JS URL carries
  * ?v=<hash>: the first 8 hex digits of the SHA-256 of that file's UTF-8
- * content. src/js/theme-boot.js is inlined into page heads and never emitted
- * as a standalone asset.
+ * content. src/js/vendor/theme-boot.js is inlined into page heads and never
+ * emitted as a standalone asset. With the organisation's legacy-key-first
+ * resolution, a guarded fallback precedes the verbatim vendor boot in free
+ * and generated HTML. Managed styles and scripts are installed by
+ * `npm run sync-folio`; site-compat.css and foliocompat.js are local overrides.
  */
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -28,14 +31,28 @@ const distDir = path.join(rootDir, 'dist');
 
 /** Source -> output mapping for the versioned CSS/JS assets (theme-boot is inline only). */
 const ASSETS = Object.freeze([
-  ['src/css/tokens.css', 'assets/css/tokens.css'],
-  ['src/css/base.css', 'assets/css/base.css'],
-  ['src/css/paper.css', 'assets/css/paper.css'],
-  ['src/js/theme.js', 'assets/js/theme.js'],
-  ['src/js/lightbox.js', 'assets/js/lightbox.js'],
+  ['src/css/vendor/tokens.css', 'assets/css/tokens.css'],
+  ['src/css/vendor/base.css', 'assets/css/base.css'],
+  ['src/css/vendor/card-row.css', 'assets/css/card-row.css'],
+  ['src/css/vendor/paper.css', 'assets/css/paper.css'],
+  ['src/css/site-compat.css', 'assets/css/site-compat.css'],
+  ['src/js/vendor/theme.js', 'assets/js/theme.js'],
+  ['src/js/vendor/to-top.js', 'assets/js/to-top.js'],
+  ['src/js/foliocompat.js', 'assets/js/foliocompat.js'],
+  ['src/js/vendor/lightbox.js', 'assets/js/lightbox.js'],
 ]);
 
 const THEME_BOOT_PLACEHOLDER = '<!-- THEME_BOOT -->';
+const BOOT_PREFERENCE = "try{if(!['system','light','dark'].includes(localStorage.getItem('ztqing4sci.theme')))localStorage.removeItem('ztqing4sci.theme')}catch{}";
+
+/** Preserve valid legacy values ahead of the unmodified Folio boot (also covers 404). */
+function withBootCompatibility(source) {
+  const firstPreferenceRead = "var stored = window.localStorage.getItem(STORAGE_KEY);";
+  if (!source.includes(firstPreferenceRead)) throw new Error('Folio boot preference read not found; review the legacy-key compatibility');
+  const guarded = source.replace(firstPreferenceRead, `/* Ztqing4Sci: prefer the validated legacy key; boot still falls back to folio.theme. */\n  ${BOOT_PREFERENCE}\n  ${firstPreferenceRead}`);
+  if (/<\/script/i.test(guarded)) throw new Error('compatible theme boot must not contain a closing script tag');
+  return guarded;
+}
 
 /** Real href/src attributes inside a start tag; the lookbehind rejects data-href etc. */
 const TAG_REFERENCE = /(?<![A-Za-z0-9_:.-])(href|src)(\s*=\s*)(?:"([^"]*)"|'([^']*)')/g;
@@ -285,16 +302,16 @@ function validateFinalAttributes(html, slug) {
  * @param {string} source Raw UTF-8 contents of papers/<slug>/index.html.
  * @param {string} slug Paper page directory name.
  * @param {Record<string, string>} assetVersions Output-relative asset path -> 8 hex chars.
- * @param {string} bootScript Raw inline theme boot script from src/js/theme-boot.js.
+ * @param {string} bootScript Raw inline theme boot script from src/js/vendor/theme-boot.js.
  * @returns {string} Rewritten HTML.
  */
 export function rewritePaperPage(source, slug, assetVersions, bootScript) {
   if (typeof source !== 'string') throw new Error(`papers/${slug}/index.html: source must be a string`);
   if (typeof bootScript !== 'string' || bootScript.trim() === '') {
-    throw new Error('src/js/theme-boot.js is empty');
+    throw new Error('src/js/vendor/theme-boot.js is empty');
   }
   if (/<\/script/i.test(bootScript)) {
-    throw new Error('src/js/theme-boot.js must not contain a closing script tag');
+    throw new Error('src/js/vendor/theme-boot.js must not contain a closing script tag');
   }
 
   const placeholderCount = source.split(THEME_BOOT_PLACEHOLDER).length - 1;
@@ -447,9 +464,9 @@ async function main() {
   }
 
   // Everything below is read and rendered in memory before dist/ is touched.
-  const bootScript = await readText('src/js/theme-boot.js');
-  if (bootScript.trim() === '') throw new Error('src/js/theme-boot.js is empty');
-  if (/<\/script/i.test(bootScript)) throw new Error('src/js/theme-boot.js must not contain a closing script tag');
+  const bootScript = await readText('src/js/vendor/theme-boot.js');
+  if (bootScript.trim() === '') throw new Error('src/js/vendor/theme-boot.js is empty');
+  if (/<\/script/i.test(bootScript)) throw new Error('src/js/vendor/theme-boot.js must not contain a closing script tag');
 
   // Read every fixed CSS/JS asset before rendering: their content hashes are
   // part of the HTML (<link>/<script> URLs) and of the paper pages.
@@ -469,10 +486,20 @@ async function main() {
     outputs.set(relativePath, content);
   };
 
-  // Generated pages are rendered purely by templates + assetUrl.
-  add('index.html', renderHome({ lang: 'en', data, bootScript, assetVersions }));
-  add('zh/index.html', renderHome({ lang: 'zh', data, bootScript, assetVersions }));
-  add('404.html', renderNotFound({ data, bootScript, assetVersions }));
+  // Render all three generated documents once with the same guarded vendor boot.
+  // 404 has its own head template, so renderHead cannot be the only compat hook.
+  const compatibleBoot = withBootCompatibility(bootScript);
+  const generatedPages = new Map([
+    ['index.html', { kind: 'home', document: renderHome({ lang: 'en', data, bootScript, assetVersions }) }],
+    ['zh/index.html', { kind: 'home', document: renderHome({ lang: 'zh', data, bootScript, assetVersions }) }],
+    ['404.html', { kind: '404', document: renderNotFound({ data, bootScript, assetVersions }) }],
+  ]);
+  for (const [relativePath, { kind, document }] of generatedPages) {
+    if (document.split(bootScript.replace(/\s+$/, '')).length !== 2) {
+      throw new Error(`${relativePath}: expected one unmodified theme boot block`);
+    }
+    add(relativePath, document.replace(bootScript.replace(/\s+$/, ''), compatibleBoot.replace(/\s+$/, '')));
+  }
 
   for (const [, target, content] of fixedAssetContents) {
     add(target, content);
@@ -488,7 +515,7 @@ async function main() {
     }
     for (const file of files) {
       if (file.relative === 'index.html') {
-        const rewritten = rewritePaperPage(file.bytes.toString('utf8'), slug, assetVersions, bootScript);
+        const rewritten = rewritePaperPage(file.bytes.toString('utf8'), slug, assetVersions, compatibleBoot);
         add(`${slug}/index.html`, rewritten);
       } else {
         add(`${slug}/${file.relative}`, file.bytes);

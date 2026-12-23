@@ -1,5 +1,6 @@
+/* Managed by folio-design (folio-design/v1.2.0). Do not edit directly. */
 /*
- * Ztqing4Sci figure lightbox — zero dependencies, progressive enhancement.
+ * Folio Design figure lightbox — zero dependencies, progressive enhancement.
  *
  * - Targets every .paper-figure img. Each image becomes keyboard-focusable
  *   (role="button", tabindex="0") and opens on click, Enter or Space.
@@ -35,7 +36,7 @@
 
   var root = document.documentElement;
   var CLOSE_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-  // Matches .lightbox__caption's margin-top in /assets/css/paper.css.
+  // Matches .lightbox__caption's margin-top in the shared paper.css.
   var CAPTION_GAP_PX = 14;
 
   var dialog = null;

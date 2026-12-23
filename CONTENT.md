@@ -73,11 +73,11 @@ cp -R papers/icassp2026-prism papers/<slug>
 ```
 
 2. 编辑 `papers/<slug>/index.html` 与 `static/images/`，替换成新论文的标题、作者、机构、摘要、正文、图注、BibTeX、`<title>` / description / canonical / OG / Twitter / citation 等 meta。图片留在该目录的 `static/images/`，正文用相对路径 `static/images/...` 引用（PRISM 的 `og-preview.jpg` 等也只放这里）。
-3. 保留自由 HTML 的写法与底部内联脚本（复制 BibTeX、返回顶部），但必须守住四条硬约束：
-   - 文件里恰有一个 `<!-- THEME_BOOT -->` 占位注释（不要删、不要复制成两个、不要手写内联 boot）；构建会用 `src/js/theme-boot.js` 替换它。
+3. 保留自由 HTML 的写法与底部内联的 BibTeX 复制脚本（`Copy` / `Copied` 的状态反馈），不要写返回顶部监听；右下角 `.to-top` 按钮保留，事件由已登记的共享脚本处理。同时必须守住以下硬约束：
+   - 文件里恰有一个 `<!-- THEME_BOOT -->` 占位注释（不要删、不要复制成两个、不要手写内联 boot）；构建会用 `src/js/vendor/theme-boot.js` 替换它。
    - 共享 CSS/JS 写不带版本号的根绝对路径：`/assets/css/tokens.css`、`/assets/css/base.css`、`/assets/css/paper.css`、`/assets/js/theme.js`、`/assets/js/lightbox.js`。不要写 `?v=`、不要写旧共享目录或相对 `.css` / `.js` 路径；构建自动补 `?v=<hash>`，未注册的 `/assets/...` 会报错。
    - 主题按钮 `<button class="theme-toggle" ...>` 的开始标签必须带三个非空属性：`data-label-system`、`data-label-light`、`data-label-dark`（沿用英文标签即可）。
-   - 页脚版权、`All Publications`（`href="../"`）、`GitHub` 等可以保留或按模板修改；右下角 `.to-top` 悬浮按钮保留；正文图片仍用相对 `static/images/...`。
+   - 页脚版权、`All Publications`（`href="../"`）、`GitHub` 等可以保留或按模板修改；右下角 `.to-top` 悬浮按钮保留，其行为由 `/assets/js/to-top.js` 提供（模板已登记，勿重复写内联监听）；正文图片仍用相对 `static/images/...`。
 4. 在 `data/papers.yml` 增加条目，站内链接写 `/<slug>/`，配图写 `/<slug>/static/images/...`：
 
 ```yaml
@@ -114,6 +114,7 @@ cp -R papers/icassp2026-prism papers/<slug>
 
 - `缺少必备的界面文案键` / `未知的界面文案键`：`ui.en` 与 `ui.zh` 要同步增删，并保持与 `UI_KEYS` 一致。
 - `文件不存在（期望磁盘路径：...）`：按提示把图片放到对应位置，或修正 `src` / `og.image`。
-- `unregistered /assets/ reference`：论文页引用了未登记的 CSS/JS；只使用上面列出的五个共享资源，或把它们登记到构建脚本的 `ASSETS`。
+- `unregistered /assets/ reference`：论文页引用了未登记的 CSS/JS；只使用共享资源清单或把它登记到构建脚本的 `ASSETS`。
 - `papers/<slug>/index.html: missing / duplicate THEME_BOOT`：占位必须恰好一个。
 - `.theme-toggle is missing data-label-*`：补齐三个按钮标签属性。
+- `folio-sync` 同步流程在交付前检查：使用 `npm run sync-folio` 刷新受管资源，不改 vendor；样式和脚本的兼容覆盖留在非受管文件。
