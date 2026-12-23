@@ -178,9 +178,9 @@ export function renderHeader({ lang, data }) {
 }
 
 /**
- * Render the minimal shared footer: copyright on the left, three links right.
- * The external links keep their icons; the personal homepage follows the page
- * language via localizedHomepage().
+ * Render the minimal shared footer: copyright on the left, two external links
+ * (GitHub and Homepage / 个人主页) on the right. The links keep their icons;
+ * the personal homepage follows the page language via localizedHomepage().
  *
  * @param {{lang: 'en'|'zh', data: object}} context
  * @returns {string}
@@ -197,7 +197,6 @@ export function renderFooter({ lang, data }) {
       <nav class="footer-links" aria-label="${escapeHtml(ui.footer_nav_label)}">
         <a href="${escapeHtml(site.links.github)}"${EXTERNAL_ATTRS}>${escapeHtml(ui.link_github)}${icon('external')}</a>
         <a href="${escapeHtml(homepage)}"${EXTERNAL_ATTRS}>${escapeHtml(ui.link_homepage)}${icon('external')}</a>
-        <a href="#top">${escapeHtml(ui.back_to_top)}</a>
       </nav>
     </div>
   </footer>`;

@@ -95,7 +95,7 @@ function renderPaperCard({ lang, ui, site, paper, index }) {
 
             <div class="paper-card__body">
               <span class="paper-venue"${langAttr}>${escapeHtml(paper.venue)}</span>
-              <h3 class="paper-card__title"${langAttr}><a href="${escapeHtml(paper.links.title)}"${externalAttrs(paper.links.title)}>${escapeHtml(paper.title)}</a></h3>
+              <h2 class="paper-card__title"${langAttr}><a href="${escapeHtml(paper.links.title)}"${externalAttrs(paper.links.title)}>${escapeHtml(paper.title)}</a></h2>
               <p class="paper-card__authors"${langAttr}>${authors}</p>
               <p class="paper-card__summary">${escapeHtml(summary)}</p>
 

@@ -11,7 +11,7 @@ live in [CONTENT.md](./CONTENT.md).
   empty strings, collecting every error in one pass.
 - Never hard-code visible copy in templates or scripts. Every interface string
   lives in `data/site.yml` under `ui.en` / `ui.zh`; both maps must have exactly
-  the same keys, equal to `UI_KEYS` (21 keys) in `scripts/lib/data.mjs`. A new
+  the same keys, equal to `UI_KEYS` (20 keys) in `scripts/lib/data.mjs`. A new
   string goes into both maps, `UI_KEYS` and the template together. Theme button
   labels are read by `src/js/theme.js` from the button's `data-label-*`
   attributes — never hard-code them in JavaScript.

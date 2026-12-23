@@ -1,6 +1,6 @@
 # Site configuration: organisation identity, external links, SEO metadata and
 # every visible interface string in both languages. Templates never hard-code
-# copy; `ui.en` and `ui.zh` must share the exact same 21 keys (UI_KEYS).
+# copy; `ui.en` and `ui.zh` must share the exact same 20 keys (UI_KEYS).
 site_url: "https://ztqing4sci.github.io"
 org_name: "Ztqing4Sci"
 brand_letter: "Z"
@@ -44,8 +44,7 @@ ui:
     action_paper: "Paper"
     action_code: "Code"
     footer_nav_label: "Footer links"
-    back_to_top: "Back to top"
-    copyright: "© 2026 Ztqing4Sci · Open Research in Computer Vision and AI"
+    copyright: "© 2026 Ztqing4Sci"
     not_found_title: "Page not found"
     not_found_document_title: "Page Not Found · Ztqing4Sci"
     not_found_text: "The page you are looking for does not exist or has moved. Return to the homepage to browse papers, code, and resources."
@@ -66,8 +65,7 @@ ui:
     action_paper: "论文"
     action_code: "代码"
     footer_nav_label: "页脚链接"
-    back_to_top: "返回顶部"
-    copyright: "© 2026 Ztqing4Sci · 计算机视觉与人工智能研究"
+    copyright: "© 2026 Ztqing4Sci"
     not_found_title: "页面未找到"
     not_found_document_title: "页面未找到 · Ztqing4Sci"
     not_found_text: "你访问的页面不存在或已移动。返回主页可浏览论文、代码与实验资源。"

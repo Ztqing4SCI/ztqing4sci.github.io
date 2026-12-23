@@ -14,7 +14,7 @@ python3 -m http.server 8000 --directory dist
 ## 通用约定
 
 - `data/` 只有 `site.yml`（站点资料、链接、SEO 与全部界面文案）和 `papers.yml`（论文卡片列表，顺序即展示顺序）。
-- 所有可见文案都在 `site.yml` 的 `ui.en` / `ui.zh` 里，两语键集合必须严格相等且等于 `scripts/lib/data.mjs` 的 `UI_KEYS`（21 键）；新增或删除界面文案要两边同步，并同步 `UI_KEYS` 与模板。
+- 所有可见文案都在 `site.yml` 的 `ui.en` / `ui.zh` 里，两语键集合必须严格相等且等于 `scripts/lib/data.mjs` 的 `UI_KEYS`（20 键）；新增或删除界面文案要两边同步，并同步 `UI_KEYS` 与模板。
 - 图片路径不重复存图：`/images/...` 指向 `public/images/...`；`/<slug>/...` 指向 `papers/<slug>/...`。路径禁止 `..`、反斜杠和查询串，且必须是真实存在的普通文件。
 - 链接只接受完整 `https://` 外链（新标签打开并带外链图标），或站内 `/`、`/zh/`、`/<slug>/`（`<slug>` 必须有真实的 `papers/<slug>/index.html`）。`http://`、相对路径、未知 slug、多级路径都会报错。
 - 作者按原样显示，末尾 `*` 保留；去掉首尾空白与末尾所有 `*` 后与 `owner_names`（`Tongqing Zhu`、`朱同庆`）精确相等（区分大小写、与页面语言无关）的作者会自动加粗。`*` 留在 `<strong>` 之后、仍在作者 span 内。
@@ -77,7 +77,7 @@ cp -R papers/icassp2026-prism papers/<slug>
    - 文件里恰有一个 `<!-- THEME_BOOT -->` 占位注释（不要删、不要复制成两个、不要手写内联 boot）；构建会用 `src/js/theme-boot.js` 替换它。
    - 共享 CSS/JS 写不带版本号的根绝对路径：`/assets/css/tokens.css`、`/assets/css/base.css`、`/assets/css/paper.css`、`/assets/js/theme.js`、`/assets/js/lightbox.js`。不要写 `?v=`、不要写旧共享目录或相对 `.css` / `.js` 路径；构建自动补 `?v=<hash>`，未注册的 `/assets/...` 会报错。
    - 主题按钮 `<button class="theme-toggle" ...>` 的开始标签必须带三个非空属性：`data-label-system`、`data-label-light`、`data-label-dark`（沿用英文标签即可）。
-   - 页脚版权、`All Publications`（`href="../"`）、`GitHub`、`Back to top` 等可以保留或按模板修改；正文图片仍用相对 `static/images/...`。
+   - 页脚版权、`All Publications`（`href="../"`）、`GitHub` 等可以保留或按模板修改；右下角 `.to-top` 悬浮按钮保留；正文图片仍用相对 `static/images/...`。
 4. 在 `data/papers.yml` 增加条目，站内链接写 `/<slug>/`，配图写 `/<slug>/static/images/...`：
 
 ```yaml

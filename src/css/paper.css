@@ -373,6 +373,14 @@
   height: 1.125rem;
 }
 
+/* Keep the floating back-to-top control clear of the footer links while the
+   960px container still meets the viewport edge (below 1088px). */
+@media screen and (max-width: 1088px) {
+  .site-footer .footer-links {
+    margin-right: 3rem;
+  }
+}
+
 /* ============ Figure lightbox (native <dialog>, built lazily by lightbox.js) ============ */
 /* Lock page scroll while open; the inline gutter keeps the layout from shifting. */
 html.lightbox-open {

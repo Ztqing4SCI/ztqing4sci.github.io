@@ -33,7 +33,6 @@ export const UI_KEYS = Object.freeze([
   'action_paper',
   'action_code',
   'footer_nav_label',
-  'back_to_top',
   'copyright',
   'not_found_title',
   'not_found_document_title',
@@ -247,7 +246,7 @@ function validateUi(ui, err) {
     maps[lang] = map;
     for (const key of Object.keys(map)) {
       if (!UI_KEYS.includes(key)) {
-        err(`${field}.${key}`, '未知的界面文案键（ui 必须恰好包含 UI_KEYS 的 21 个键）');
+        err(`${field}.${key}`, '未知的界面文案键（ui 必须恰好包含 UI_KEYS 的 20 个键）');
         continue;
       }
       const value = map[key];
