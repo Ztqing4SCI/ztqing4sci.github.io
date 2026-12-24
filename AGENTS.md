@@ -55,21 +55,24 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 
 ## Assets and `?v=<hash>`
 
-- `ASSETS` in `scripts/build.mjs` registers nine outputs, matching the counts in
+- `ASSETS` in `scripts/build.mjs` registers ten outputs, matching the counts in
   `README.md`: five stylesheets (`vendor/tokens.css`, `vendor/base.css`,
-  `vendor/card-row.css`, `vendor/paper.css` and `site-compat.css`) and four
-  scripts (`vendor/theme.js`, `vendor/to-top.js`, `foliocompat.js` and
-  `vendor/lightbox.js`). The vendor sources live under `src/css/vendor/` and
-  `src/js/vendor/`; the compatibility sources live directly under `src/`.
+  `vendor/card-row.css`, `vendor/paper.css` and `site-compat.css`) and five
+  scripts (`vendor/theme.js`, `vendor/to-top.js`, `foliocompat.js`,
+  `vendor/lightbox.js` and `vendor/language.js`). The vendor sources live
+  under `src/css/vendor/` and `src/js/vendor/`; the compatibility sources
+  live directly under `src/`.
   Each output is emitted with a content version: the first 8 hex digits of the
   SHA-256 of the file's UTF-8 content. Never hand-write a version. The
   compatibility assets are public under `/assets/`; no old `/assets/` name is
   removed or renamed. Homepages load styles in the order tokens → base →
-  card-row → site-compat; 404 uses tokens → base → site-compat. Those pages
-  load only the synchronous `foliocompat.js` preference-mirror segment, then
-  the deferred `theme.js` controller and `to-top.js`. Both homepages render
-  `.to-top` after the footer with localized `ui.back_to_top` labels; 404
-  excludes both the button and `to-top.js`. PRISM loads tokens → base → paper →
+  card-row → site-compat; 404 uses tokens → base → site-compat. Homepages
+  load the synchronous `foliocompat.js` preference-mirror segment, then the
+  deferred scripts in order `theme.js` → `to-top.js` → `language.js`.
+  Both homepages render `.to-top` after the footer with localized
+  `ui.back_to_top` labels and retain their language link. 404 excludes the
+  button, `to-top.js`, `language.js` and page prefetch; PRISM does not include
+  `language.js` or a language toggle. PRISM loads tokens → base → paper →
   site-compat and, in order, synchronous `foliocompat.js`, deferred `theme.js`
   → `to-top.js` → `lightbox.js`. `to-top.js` serves the existing `#to-top`
   button on PRISM and `[data-to-top]` on the homepages; PRISM's inline script
@@ -167,8 +170,8 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 
 ## Design
 
-- Follow `folio-design` v1.2.1. Never hand-edit `src/css/vendor/*` or
-  `src/js/vendor/*`: the source repository, tag, base path and eight
+- Follow `folio-design` v1.2.2. Never hand-edit `src/css/vendor/*` or
+  `src/js/vendor/*`: the source repository, tag, base path and nine
   source → target mappings live in `folio.json`, and `npm run sync-folio`
   writes the managed files with a `Managed by folio-design` header. For a
   canonical or upstream asset upgrade, use `npm run sync-folio -- <tag>` or
@@ -196,9 +199,31 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   boot script → title/meta/canonical/hreflang → Open Graph/Twitter → favicon →
   stylesheets (homepage: tokens → base → card-row → site-compat; 404: tokens →
   base → site-compat) → noscript → synchronous site compatibility script →
-  deferred theme controller → deferred `to-top.js`. PRISM follows the paper
-  order documented under Assets. Neither homepages nor 404 load `paper.css` or
-  `lightbox.js`; 404 also excludes `to-top.js`.
+  deferred theme controller → deferred `to-top.js` → deferred `language.js` →
+  `speculationrules`. PRISM follows the paper order documented under Assets:
+  its `speculationrules` is also the last element in `<head>`, after all
+  deferred scripts, but it does not load `language.js` and keeps its single
+  existing `to-top.js` dependency.
+  Neither homepages nor 404 load `paper.css` or `lightbox.js`; 404 also
+  excludes `to-top.js`, `language.js` and `speculationrules`.
+- Language is URL state: `/` and `/zh/` remain normal links with no JavaScript
+  prerequisite. Both homepages use `[data-lang-toggle]` and
+  `data-target-base` on `.lang-toggle` (matching the destination route), with
+  `language.js` defer-appended after the theme and to-top scripts. The vendor
+  script keeps the hash, handles `hashchange` and `pageshow`, and remembers
+  one no-hash scroll position in `sessionStorage['folio.langScroll']`,
+  restoring it without writing a language preference or redirecting. 404
+  keeps its minimal header and does not load the language script.
+- Both homepages and the PRISM source end `<head>` with the exact
+  `type="speculationrules"` JSON policy: one `prefetch` with eagerness
+  `moderate`, one `where` whose `and` lists five URL and anchor conditions
+  (page URLs only; exclude `/assets/*`, `/images/*`, `/*.pdf` and
+  `[download]`). Use the shared
+  `renderSpeculationRules()` markup for generated pages and keep PRISM's
+  literal copy aligned. This only prefetches conservative same-origin pages;
+  it never overrides the synchronous boot or theme/language controls. 404
+  carries no prefetch policy. `site-compat.css` must not override the managed
+  page-transition or language-link rules.
 - The 404 page is minimal: brand + one theme toggle in the header (no language
   link or external links), bilingual title/messages and English Home /
   中文主页 buttons, English shared footer, `noindex`, no canonical/hreflang/OG.

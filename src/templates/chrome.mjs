@@ -71,6 +71,38 @@ export function renderThemeToggle(ui) {
 }
 
 /**
+ * Conservative same-origin page prefetch markup, used at the end of the head
+ * on both homepages and on free paper pages. Never include it in 404.
+ * Asset, image and PDF URLs and explicit download links are excluded. Keep
+ * this literal, single policy aligned with the PRISM source; it is inert data
+ * until the browser parses the document, after the boot script.
+ *
+ * @returns {string}
+ */
+export function renderSpeculationRules() {
+  return [
+    '  <script type="speculationrules">',
+    '{',
+    '  "prefetch": [',
+    '    {',
+    '      "where": {',
+    '        "and": [',
+    '          { "href_matches": "/*" },',
+    '          { "not": { "href_matches": "/assets/*" } },',
+    '          { "not": { "href_matches": "/images/*" } },',
+    '          { "not": { "href_matches": "/*.pdf" } },',
+    '          { "not": { "selector_matches": "[download]" } }',
+    '        ]',
+    '      },',
+    '      "eagerness": "moderate"',
+    '    }',
+    '  ]',
+    '}',
+    '</script>',
+  ].join('\n');
+}
+
+/**
  * Render the homepage back-to-top button. Its visibility and click behaviour
  * belong to the shared to-top.js; its localized labels come from the UI map.
  *
@@ -85,8 +117,10 @@ export function renderToTop(ui) {
  * Render everything that lives inside <head> for a homepage document.
  * Order is a hard contract: charset -> viewport -> theme-color -> synchronous
  * theme boot script -> metadata -> icons -> stylesheets -> noscript ->
- * preference-mirror script, then the deferred theme controller and to-top. The mirror
- * aligns the stored keys before the single controller first reads them.
+ * preference-mirror script, then the deferred theme controller, to-top and
+ * language switcher, then conservative same-origin page prefetch rules.
+ * PRISM keeps the identical policy at the end of its head. The mirror aligns
+ * the stored keys before the single controller first reads them.
  * The site read-only Ztqing4SciTheme exposes the vendor's real preference
  * methods. Its legacy change event is a window listener forwarding the vendor
  * detail, not another state.
@@ -158,6 +192,8 @@ export function renderHead({ lang, data, bootScript, assetVersions }) {
     `  <script src="${escapeHtml(assetUrl(assetVersions, 'assets/js/foliocompat.js'))}"></script>`,
     `  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/theme.js'))}"></script>`,
     `  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/to-top.js'))}"></script>`,
+    `  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/language.js'))}"></script>`,
+    renderSpeculationRules(),
   ].join('\n');
 }
 
@@ -191,7 +227,7 @@ export function renderHeader({ lang, data }) {
         </nav>
       </div>
       <div class="header-tools">
-        <a class="lang-toggle" href="${escapeHtml(target.path)}" hreflang="${escapeHtml(target.htmlLang)}" lang="${escapeHtml(target.htmlLang)}" title="${escapeHtml(ui.lang_switch_label)}" aria-label="${escapeHtml(ui.lang_switch_label)}">${escapeHtml(ui.lang_switch_text)}</a>
+        <a class="lang-toggle" href="${escapeHtml(target.path)}" hreflang="${escapeHtml(target.htmlLang)}" lang="${escapeHtml(target.htmlLang)}" data-lang-toggle data-target-base="${escapeHtml(target.path)}" title="${escapeHtml(ui.lang_switch_label)}" aria-label="${escapeHtml(ui.lang_switch_label)}">${escapeHtml(ui.lang_switch_text)}</a>
         ${renderThemeToggle(ui)}
       </div>
     </div>

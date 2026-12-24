@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { load } from 'js-yaml';
 import { UI_KEYS, loadAndValidate, discoverPaperSlugs, formatSummary } from '../scripts/lib/data.mjs';
 import { FAVICON_DATA_URI, brandMarkSvg } from '../src/templates/icons.mjs';
-import { renderHead, renderThemeToggle, renderToTop } from '../src/templates/chrome.mjs';
+import { renderHead, renderThemeToggle, renderToTop, renderSpeculationRules } from '../src/templates/chrome.mjs';
 import { renderHome } from '../src/templates/home.mjs';
 import { renderNotFound } from '../src/templates/not-found.mjs';
 import { rewritePaperPage } from '../scripts/build.mjs';
@@ -28,7 +28,7 @@ const routes = ['index.html', 'zh/index.html', '404.html', 'icassp2026-prism/ind
 const registered = [
   ...['tokens', 'base', 'card-row', 'paper'].map((name) => `src/css/vendor/${name}.css`),
   'src/css/site-compat.css',
-  ...['theme', 'to-top', 'lightbox'].map((name) => `src/js/vendor/${name}.js`),
+  ...['theme', 'to-top', 'lightbox', 'language'].map((name) => `src/js/vendor/${name}.js`),
   'src/js/foliocompat.js',
 ];
 const expectedPath = 'M12 15h29v6.5L22.5 42H41v7H12v-6.5L29.5 22H12z';
@@ -114,6 +114,63 @@ const startTags = (html, name) => documentTags(html).filter((tag) => tag.startsW
 const attribute = (tag, name) => new RegExp(`(?<![\\w:-])${name}=(?:"([^"]*)"|'([^']*)')`).exec(tag)?.slice(1).find((value) => value !== undefined);
 const cssAssetOrder = (links) => links.map((tag) => attribute(tag, 'href').split('/').at(-1).split('?')[0]);
 const fixedVersion = (version) => `\\?v=${version}(?![a-f0-9])`;
+const conservativePrefetch = `  <script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/assets/*" } },
+          { "not": { "href_matches": "/images/*" } },
+          { "not": { "href_matches": "/*.pdf" } },
+          { "not": { "selector_matches": "[download]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>`;
+const parsedPolicy = JSON.parse(conservativePrefetch.slice(conservativePrefetch.indexOf('{'), conservativePrefetch.lastIndexOf('</script>')).trim());
+const exactPolicy = {
+  prefetch: [{ where: { and: [
+    { href_matches: '/*' },
+    { not: { href_matches: '/assets/*' } },
+    { not: { href_matches: '/images/*' } },
+    { not: { href_matches: '/*.pdf' } },
+    { not: { selector_matches: '[download]' } },
+  ] }, eagerness: 'moderate' }],
+};
+function expectPrefetchAtHeadEnd(html, route) {
+  const marker = '<script type="speculationrules">';
+  const tail = conservativePrefetch.slice(conservativePrefetch.indexOf(marker));
+  const policy = JSON.parse(html.slice(html.indexOf(marker) + marker.length, html.indexOf('</script>', html.indexOf(marker))));
+  assert.deepEqual(policy, exactPolicy, route);
+  assert.equal(JSON.stringify(policy), JSON.stringify(parsedPolicy), `${route}: exact keys and prefetch condition order`);
+  assert.equal(count(html, marker), 1, `${route}: one prefetch markup block`);
+  assert.equal(html.slice(html.indexOf(marker), html.indexOf('</script>', html.indexOf(marker)) + '</script>'.length), tail, `${route}: literal block`);
+  assert.equal(html.indexOf('</head>') > html.indexOf(marker) && html.indexOf(marker) > html.lastIndexOf('</script>', html.indexOf(marker)), true, `${route}: policy is the final parsed script before </head>`);
+  assert.equal(html.indexOf('<script>\n') < html.indexOf(marker), true, `${route}: boot stays earlier`);
+}
+function expectStaticLanguageLink(html, route, lang) {
+  const target = lang === 'en' ? '/zh/' : '/';
+  const toggles = startTags(html, 'a').filter((tag) => attribute(tag, 'class') === 'lang-toggle');
+  assert.equal(toggles.length, 1, `${route}: single literal language link`);
+  const toggle = toggles[0];
+  assert.equal(attribute(toggle, 'href'), target);
+  assert.equal(attribute(toggle, 'hreflang'), lang === 'en' ? 'zh-CN' : 'en');
+  assert.equal(attribute(toggle, 'lang'), lang === 'en' ? 'zh-CN' : 'en');
+  assert.equal(toggle.match(/(?:^|\s)data-lang-toggle(?=\s|>)/g).length, 1, `${route}: boolean data-lang-toggle marker`);
+  assert.equal(attribute(toggle, 'data-target-base'), target, `${route}: destination route base`);
+  assert.equal(count(toggle, 'data-target-base'), 1);
+  assert.ok(toggle.includes(`title="${attribute(toggle, 'title')}"`) && toggle.includes(`aria-label="${attribute(toggle, 'aria-label')}"`));
+  const togglesActual = html.match(/<a\b[^>]*class="lang-toggle"[^>]*>[^<]*<\/a>/g);
+  assert.equal(togglesActual.length, 1, `${route}: single actual language toggle`);
+  assert.equal(startTags(togglesActual[0], 'a').length, 1, `${route}: one well-formed language toggle`);
+  const label = lang === 'en' ? '中' : 'EN';
+  assert.ok(togglesActual[0].includes(`>${label}</a>`), `${route}: natural-language switch label and closing anchor`);
+}
 
 function loadFromHtml(html) {
   const head = html.slice(0, html.indexOf('</head>'));
@@ -273,11 +330,17 @@ describe('Generated and built HTML contracts', () => {
       const links = startTags(html, 'link').filter((tag) => attribute(tag, 'rel') === 'stylesheet');
       assert.deepEqual(cssAssetOrder(links), ['tokens.css', 'base.css', 'card-row.css', 'site-compat.css'], route);
       const scripts = html.match(/<script [^>]+><\/script>/g);
-      assert.equal(scripts.length, 3);
+      assert.equal(scripts.length, 4);
       const folio = `<script src="/assets/js/foliocompat.js?v=${versions['assets/js/foliocompat.js']}"></script>`;
       const theme = `<script defer src="/assets/js/theme.js?v=${versions['assets/js/theme.js']}"></script>`;
       const top = `<script defer src="/assets/js/to-top.js?v=${versions['assets/js/to-top.js']}"></script>`;
-      assert.deepEqual(scripts, [folio, theme, top]);
+      const language = `<script defer src="/assets/js/language.js?v=${versions['assets/js/language.js']}"></script>`;
+      assert.deepEqual(scripts, [folio, theme, top, language]);
+      const expectedPrefetch = renderSpeculationRules();
+      assert.equal(expectedPrefetch, conservativePrefetch);
+      expectPrefetchAtHeadEnd(html, route);
+      expectStaticLanguageLink(html, route, lang);
+      assert.ok(html.indexOf(conservativePrefetch) > html.indexOf(language), `${route}: policy follows language.js`);
       const expectedBoot = `<script>\n${boot.trimEnd()}\n  </script>`;
       const bootBlock = loadFromHtml(pages[route]);
       assert.equal(bootBlock, expectedBoot);
@@ -303,7 +366,7 @@ describe('Generated and built HTML contracts', () => {
     const onDisk = await fs.readFile(path.join(tmp, 'dist/404.html'), 'utf8');
     contains(loadFromHtml(html), boot.trimEnd(), 'template contains the complete original vendor boot');
     const diskBoot = loadFromHtml(onDisk);
-    contains(diskBoot, '/* Managed by folio-design (folio-design/v1.2.1). Do not edit directly. */', 'built boot keeps the vendor header');
+    contains(diskBoot, '/* Managed by folio-design (folio-design/v1.2.2). Do not edit directly. */', 'built boot keeps the vendor header');
     contains(diskBoot, '/* Ztqing4Sci: prefer the validated legacy key; boot still falls back to folio.theme. */', 'built boot has the legacy guard');
     contains(diskBoot, 'var stored = window.localStorage.getItem(STORAGE_KEY);', 'built boot retains the preference read');
     for (const output of [html, onDisk]) {
@@ -312,6 +375,9 @@ describe('Generated and built HTML contracts', () => {
       excludes(output, 'to-top.js');
       excludes(output, 'lightbox.js');
       excludes(output, 'paper.css');
+      excludes(output, 'speculationrules');
+      excludes(output, 'language.js');
+      excludes(output, 'data-lang-toggle');
       assert.equal(count(output, '<button'), 1);
       assert.equal(startTags(output, 'script').length, 2);
       assert.ok(output.indexOf('<footer') > output.indexOf('</main>') && output.indexOf('</footer>') > 0 && output.indexOf('</body>') > output.indexOf('</footer>'), 'footer follows main and contains no back-to-top button');
@@ -336,6 +402,7 @@ describe('Generated and built HTML contracts', () => {
       excludes(output, 'property="og:title"');
     }
     contains(html, renderThemeToggle(data.site.ui.en), 'rendered theme toggle');
+    excludes(html, 'speculationrules'); excludes(html, 'language.js'); excludes(html, 'data-lang-toggle');
     const headerStart = html.indexOf(header);
     const headerEnd = html.indexOf('  </header>', headerStart);
     assert.ok(headerStart >= 0 && headerEnd > headerStart, 'has header');
@@ -364,15 +431,18 @@ describe('Generated and built HTML contracts', () => {
     const positions = [html.indexOf(header), html.indexOf(expectedHeader), html.indexOf('class="header-tools"')];
     assert.equal(positions[0] >= 0 && positions[0] < positions[1] && positions[1] < positions[2], true, 'breadcrumb stays on the left, before controls');
     assert.doesNotMatch(html, /class="brand[^"\n]*"[^>]*aria-label="Back to/i, 'brand link is not an arrow');
-    const refs = documentTags(html).filter((tag) => tag.startsWith('<link ') || tag.startsWith('<script ')).map((tag) => attribute(tag, 'href') ?? attribute(tag, 'src')).filter(Boolean).map((url) => url.split('?')[0]);
-    assert.equal(refs.length, 9);
+    const refs = documentTags(html).filter((tag) => (tag.startsWith('<link ') && attribute(tag, 'rel') !== 'icon') || tag.startsWith('<script ')).map((tag) => attribute(tag, 'href') ?? attribute(tag, 'src')).filter(Boolean).map((url) => url.split('?')[0]);
+    assert.equal(refs.length, 8);
     const headStart = html.indexOf('<head>');
     const headEnd = html.indexOf('</head>');
     assert.equal(headStart > 0 && headEnd > headStart, true, 'has a non-empty head');
     const headHtml = html.slice(headStart, headEnd);
     const styles = startTags(headHtml, 'link').filter((tag) => attribute(tag, 'rel') === 'stylesheet');
     assert.deepEqual(cssAssetOrder(styles), ['tokens.css', 'base.css', 'paper.css', 'site-compat.css']);
-    assert.equal(startTags(headHtml, 'script').length, 4);
+    assert.equal(startTags(headHtml, 'script').length, 5);
+    expectPrefetchAtHeadEnd(html, 'PRISM');
+    excludes(html, 'language.js');
+    excludes(html, 'data-lang-toggle');
     assert.deepEqual(headHtml.match(/<script [^>]+><\/script>/g).map((tag) => attribute(tag, 'src').split('/').at(-1).split('?')[0]), ['foliocompat.js', 'theme.js', 'to-top.js', 'lightbox.js']);
     for (const url of html.matchAll(/\/assets\/(?:css|js)\/[a-z-]+\.(?:css|js)\?v=[0-9a-f]{8}/g)) contains(html, url[0]);
     assert.deepEqual(headHtml.match(/<script [^>]+><\/script>/g).map((tag) => /^<script defer /.test(tag)), [false, true, true, true]);
@@ -399,13 +469,13 @@ describe('Generated and built HTML contracts', () => {
 });
 
 describe('Styles, persistence compatibility and build rewriting', () => {
-  test('local compatibility complements v1.2.1 without overriding the seal, breadcrumb or home clearance', async () => {
+  test('local compatibility complements v1.2.2 without overriding the seal, breadcrumb or home clearance', async () => {
     const fixed = await assets();
     const base = fixed['assets/css/base.css'].content;
     const compat = fixed['assets/css/site-compat.css'].content;
 
-    contains(base, '/* Managed by folio-design (folio-design/v1.2.1). Do not edit directly. */', 'base is v1.2.1');
-    contains(compat, '/*\n * Ztqing4Sci overrides for Folio Design v1.2.1.', 'compat targets v1.2.1');
+    contains(base, '/* Managed by folio-design (folio-design/v1.2.2). Do not edit directly. */', 'base is v1.2.2');
+    contains(compat, '/*\n * Ztqing4Sci overrides for Folio Design v1.2.2.', 'compat targets v1.2.2');
     for (const css of [base, compat]) excludes(css, 'folio-design/v1.2.0', 'no stale managed reference');
     const owned = ['.brand', '.brand-mark', '.brand-mark__svg', '.brand-mark__dot', '.brand-sep', '.brand-page'];
     const rules = cssRules(compat);
@@ -440,7 +510,7 @@ describe('Styles, persistence compatibility and build rewriting', () => {
         assert.ok(body.split(';').map((declaration) => declaration.split(':').map((part) => part.trim())).some(([name, actual]) => name === property && actual === value), `${selector}: ${property}: ${value}; got ${body}`);
       }
     }
-    contains(base, 'folio-design/v1.2.1', 'version recorded in managed base');
+    contains(base, 'folio-design/v1.2.2', 'version recorded in managed base');
     for (const color of ['#F4F4F5', '#0B0C0F', '#71717A']) contains(await read('src/css/vendor/tokens.css'), color);
   });
 
@@ -495,7 +565,7 @@ describe('Styles, persistence compatibility and build rewriting', () => {
     const built = await buildIn(tmp, env);
     assert.equal(built.exitCode, 0, built.stderr);
     const output = await fs.readFile(path.join(tmp, 'dist/icassp2026-prism/index.html'), 'utf8');
-    assert.match(built.stdout, /wrote 20 files to dist\/.*\/icassp2026-prism\//);
+    assert.match(built.stdout, /wrote 21 files to dist\/.*\/icassp2026-prism\//);
     const head = loadFromHtml(output);
     assert.ok(head.indexOf('/* Managed by folio-design') > 0);
     const guard = "try{if(!['system','light','dark'].includes(localStorage.getItem('ztqing4sci.theme')))localStorage.removeItem('ztqing4sci.theme')}catch{}";
@@ -551,7 +621,7 @@ describe('Styles, persistence compatibility and build rewriting', () => {
     for (let index = 0; index < 2; index += 1) {
       const built = await buildIn(tmp, env);
       assert.equal(built.exitCode, 0, built.stderr);
-      assert.match(built.stdout, /^\[build\] wrote 20 files to dist\/ \(routes: \/, \/zh\/, \/icassp2026-prism\/, \/404\.html\)\n$/);
+      assert.match(built.stdout, /^\[build\] wrote 21 files to dist\/ \(routes: \/, \/zh\/, \/icassp2026-prism\/, \/404\.html\)\n$/);
       const files = await snapshot(dist);
       if (!first) first = files;
       else assert.equal(JSON.stringify(files), JSON.stringify(first), 'unchanged source renders the exact same byte tree');
@@ -578,7 +648,8 @@ describe('Styles, persistence compatibility and build rewriting', () => {
     contains(await fs.readFile(path.join(tmp, 'dist/index.html'), 'utf8'), expectedSvg, 'built home contains exact brand seal');
     assert.equal(await fs.stat(path.join(tmp, 'dist/assets/js/theme-boot.js')).catch((error) => error.code), 'ENOENT');
     const assetsOnDisk = await snapshot(path.join(tmp, 'dist/assets'));
-    assert.equal(Object.keys(assetsOnDisk).length, 9);
+    assert.equal(Object.keys(assetsOnDisk).length, 10);
+    assert.equal(fixed['assets/js/language.js'] !== undefined, true);
     // Corrupting the source is confined to the disposable copy after a real build.
     const before = await snapshot(dist);
     await fs.writeFile(path.join(tmp, prism), '<!-- THEME_BOOT --><!-- FAVICON_DATA_URI --><p>No theme toggle</p>');

@@ -1,4 +1,4 @@
-/* Managed by folio-design (folio-design/v1.2.1). Do not edit directly. */
+/* Managed by folio-design (folio-design/v1.2.2). Do not edit directly. */
 /*
  * Folio Design shared paper stylesheet. Load after tokens.css and base.css.
  * Every paper subpage reuses this file; only paper-specific content and asset
@@ -373,6 +373,16 @@ html.lightbox-open {
   align-items: center;
   justify-content: center;
   padding: 3.5rem clamp(0.75rem, 2vw, 1.75rem) clamp(0.75rem, 2vw, 1.5rem);
+  opacity: 1;
+  transition: opacity 150ms ease-out;
+}
+
+/* First open transitions from the starting opacity instead of snapping in.
+   Only opacity animates: no transform, translate or scale on the dialog. */
+@starting-style {
+  .lightbox[open] {
+    opacity: 0;
+  }
 }
 
 .lightbox::backdrop {
@@ -462,6 +472,14 @@ html.lightbox-open {
 .lightbox__caption strong {
   color: var(--overlay-text-strong);
   font-weight: 600;
+}
+
+/* Reduced motion: visible immediately, no opacity transition. */
+@media (prefers-reduced-motion: reduce) {
+  .lightbox[open] {
+    opacity: 1;
+    transition: none;
+  }
 }
 
 /* ============ Print: clean white paper, black ink, no interface chrome ============ */

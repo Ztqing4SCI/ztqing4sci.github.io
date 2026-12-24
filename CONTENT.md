@@ -79,6 +79,7 @@ cp -R papers/icassp2026-prism papers/<slug>
    - 主题按钮 `<button class="theme-toggle" ...>` 的开始标签必须带三个非空属性：`data-label-system`、`data-label-light`、`data-label-dark`（沿用英文标签即可）。
    - 顶栏沿用 `.header-left > .brand > .brand-mark > .brand-mark__svg` 与 `.brand-name`，后接 `.brand-sep`（`/`）与 `.brand-page`（PRISM）；印章是共用实心 Z.，不是返回箭头。favicon 的 `href` 恰写一个 `<!-- FAVICON_DATA_URI -->`，构建会从主页共用的真源注入明暗自适应内联 SVG data URI，不要手抄一份；不使用外部图标文件。
    - 页脚版权、`All Publications`（`href="../"`）、`GitHub` 等可以保留或按模板修改；页脚之后、正文脚本之前的 `.to-top` 悬浮按钮保留（共享 `to-top.js` 负责滚到顶部，勿重复写内联监听）；正文图片仍用相对 `static/images/...`。
+   - 论文子页没有语言切换按钮，不加载 `language.js`；脚本顺序沿用模板。`</head>` 前的唯一 `speculationrules` 须与主页策略一致：仅保守地同源预取页面，排除 `/assets/*`、`/images/*`、`/*.pdf` 和 `[download]`，使用 `moderate`。不要加入额外预渲染、预取范围或内联监听；改共享策略时同步主页模板和论文子页。新增无 lang toggle 的论文页不要虚构导航属性。
 4. 在 `data/papers.yml` 增加条目，站内链接写 `/<slug>/`，配图写 `/<slug>/static/images/...`：
 
 ```yaml
@@ -119,4 +120,5 @@ cp -R papers/icassp2026-prism papers/<slug>
 - `papers/<slug>/index.html: missing / duplicate THEME_BOOT`：占位必须恰好一个。
 - `papers/<slug>/index.html: expected exactly one <!-- FAVICON_DATA_URI --> placeholder`：favicon 的 `href` 必须使用唯一的构建占位注释。
 - `.theme-toggle is missing data-label-*`：补齐三个按钮标签属性。
+- 主页的 `.lang-toggle` 必须保留正常的 `href`、`hreflang`，并携带 `data-lang-toggle` 和目的地根路径 `data-target-base`；语言脚本只增强链接与保持滚动，404 不加载它，中文主页也保留静态语言链接。保守型页面预取策略只出现在两主页与 PRISM 的 head 末尾，404 不添加。
 - `folio-sync` 同步流程在交付前检查：使用 `npm run sync-folio` 刷新受管资源，不改 vendor；样式和脚本的兼容覆盖留在非受管文件。

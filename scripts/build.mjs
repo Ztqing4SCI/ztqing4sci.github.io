@@ -16,6 +16,10 @@
  * resolution, a guarded fallback precedes the verbatim vendor boot in free
  * and generated HTML. Managed styles and scripts are installed by
  * `npm run sync-folio`; site-compat.css and foliocompat.js are local overrides.
+ * Homepages declare conservative page prefetch and defer language.js; 404
+ * excludes both. The paper template keeps the matching speculationrules.
+ * Language routing uses the vendor script with data-lang-toggle and
+ * data-target-base attributes, retaining a working no-JS link.
  */
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';
@@ -30,7 +34,7 @@ import { FAVICON_DATA_URI } from '../src/templates/icons.mjs';
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(rootDir, 'dist');
 
-/** Source -> output mapping for the versioned CSS/JS assets (theme-boot is inline only). */
+/** Source -> output mapping for the ten versioned CSS/JS assets (theme-boot is inline only). */
 const ASSETS = Object.freeze([
   ['src/css/vendor/tokens.css', 'assets/css/tokens.css'],
   ['src/css/vendor/base.css', 'assets/css/base.css'],
@@ -41,6 +45,7 @@ const ASSETS = Object.freeze([
   ['src/js/vendor/to-top.js', 'assets/js/to-top.js'],
   ['src/js/foliocompat.js', 'assets/js/foliocompat.js'],
   ['src/js/vendor/lightbox.js', 'assets/js/lightbox.js'],
+  ['src/js/vendor/language.js', 'assets/js/language.js'],
 ]);
 
 const THEME_BOOT_PLACEHOLDER = '<!-- THEME_BOOT -->';

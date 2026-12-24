@@ -59,6 +59,25 @@
   <script defer src="/assets/js/theme.js"></script>
   <script defer src="/assets/js/to-top.js"></script>
   <script defer src="/assets/js/lightbox.js"></script>
+  <!-- Conservative same-origin page prefetch; keep this head policy in sync with the homepages. -->
+  <script type="speculationrules">
+{
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/assets/*" } },
+          { "not": { "href_matches": "/images/*" } },
+          { "not": { "href_matches": "/*.pdf" } },
+          { "not": { "selector_matches": "[download]" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}
+</script>
 </head>
 
 <body id="top">
