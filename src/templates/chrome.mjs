@@ -4,7 +4,7 @@
  * localized personal-homepage URL. Pure functions of (lang, data, ...); no I/O.
  */
 import { escapeHtml } from './html.mjs';
-import { icon, FAVICON_DATA_URI } from './icons.mjs';
+import { icon, brandMarkSvg, FAVICON_DATA_URI } from './icons.mjs';
 
 /** Per-language route and metadata facts. The two pages are static routes. */
 export const LANG_CONFIG = Object.freeze({
@@ -71,10 +71,21 @@ export function renderThemeToggle(ui) {
 }
 
 /**
+ * Render the homepage back-to-top button. Its visibility and click behaviour
+ * belong to the shared to-top.js; its localized labels come from the UI map.
+ *
+ * @param {Record<string, string>} ui The ui.en or ui.zh map.
+ * @returns {string}
+ */
+export function renderToTop(ui) {
+  return `<button type="button" class="to-top" data-to-top aria-label="${escapeHtml(ui.back_to_top)}" title="${escapeHtml(ui.back_to_top)}">${icon('arrow-up')}</button>`;
+}
+
+/**
  * Render everything that lives inside <head> for a homepage document.
  * Order is a hard contract: charset -> viewport -> theme-color -> synchronous
  * theme boot script -> metadata -> icons -> stylesheets -> noscript ->
- * preference-mirror script, then the deferred theme controller. The mirror
+ * preference-mirror script, then the deferred theme controller and to-top. The mirror
  * aligns the stored keys before the single controller first reads them.
  * The site read-only Ztqing4SciTheme exposes the vendor's real preference
  * methods. Its legacy change event is a window listener forwarding the vendor
@@ -134,7 +145,7 @@ export function renderHead({ lang, data, bootScript, assetVersions }) {
     `  <meta name="twitter:description" content="${escapeHtml(meta.description)}">`,
     `  <meta name="twitter:image" content="${escapeHtml(imageUrl)}">`,
     '',
-    '  <!-- Inline brand favicon (neutral zinc tile, white Z, silver dot); data URI only, no network request. -->',
+    '  <!-- Inline brand favicon (adaptive solid Z. seal); data URI only, no network request. -->',
     `  <link rel="icon" type="image/svg+xml" href="${FAVICON_DATA_URI}">`,
     '',
     `  <link rel="stylesheet" href="${escapeHtml(assetUrl(assetVersions, 'assets/css/tokens.css'))}">`,
@@ -146,6 +157,7 @@ export function renderHead({ lang, data, bootScript, assetVersions }) {
     '',
     `  <script src="${escapeHtml(assetUrl(assetVersions, 'assets/js/foliocompat.js'))}"></script>`,
     `  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/theme.js'))}"></script>`,
+    `  <script defer src="${escapeHtml(assetUrl(assetVersions, 'assets/js/to-top.js'))}"></script>`,
   ].join('\n');
 }
 
@@ -170,7 +182,7 @@ export function renderHeader({ lang, data }) {
     <div class="container header-inner">
       <div class="header-left">
         <a class="brand brand--home" href="${escapeHtml(config.path)}#top">
-          <span class="brand-mark" aria-hidden="true">${escapeHtml(site.brand_letter)}</span>
+          <span class="brand-mark" aria-hidden="true">${brandMarkSvg()}</span>
           <span class="brand-name">${escapeHtml(site.org_name)}</span>
         </a>
         <nav class="header-links" aria-label="${escapeHtml(ui.header_links_label)}">

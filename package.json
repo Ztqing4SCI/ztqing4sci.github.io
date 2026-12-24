@@ -9,6 +9,7 @@
   "scripts": {
     "check": "node scripts/check-data.mjs",
     "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs",
     "sync-folio": "node scripts/sync-folio.mjs"
   },
   "dependencies": {

@@ -11,7 +11,7 @@ live in [CONTENT.md](./CONTENT.md).
   empty strings, collecting every error in one pass.
 - Never hard-code visible copy in templates or scripts. Every interface string
   lives in `data/site.yml` under `ui.en` / `ui.zh`; both maps must have exactly
-  the same keys, equal to `UI_KEYS` (20 keys) in `scripts/lib/data.mjs`. A new
+  the same keys, equal to `UI_KEYS` (21 keys) in `scripts/lib/data.mjs`. A new
   string goes into both maps, `UI_KEYS` and the template together. Theme button
   labels are read by `src/js/vendor/theme.js` from the button's `data-label-*`
   attributes — never hard-code them in JavaScript.
@@ -28,6 +28,7 @@ Requires Node.js 20 or newer and npm.
 npm ci                       # install dependencies from package-lock.json (only js-yaml)
 npm run check                # validate data/*.yml and paper-page discovery
 npm run build                # validate again, render everything in memory, then replace dist/
+npm test                     # offline contracts and regression tests; temp builds do not touch dist/
 npm run sync-folio           # refresh managed Folio CSS/JS from the tag in folio.json
 npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 ```
@@ -66,10 +67,13 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   removed or renamed. Homepages load styles in the order tokens → base →
   card-row → site-compat; 404 uses tokens → base → site-compat. Those pages
   load only the synchronous `foliocompat.js` preference-mirror segment, then
-  the deferred `theme.js` controller. PRISM loads tokens → base → paper →
+  the deferred `theme.js` controller and `to-top.js`. Both homepages render
+  `.to-top` after the footer with localized `ui.back_to_top` labels; 404
+  excludes both the button and `to-top.js`. PRISM loads tokens → base → paper →
   site-compat and, in order, synchronous `foliocompat.js`, deferred `theme.js`
   → `to-top.js` → `lightbox.js`. `to-top.js` serves the existing `#to-top`
-  button; PRISM's inline script only handles BibTeX copying.
+  button on PRISM and `[data-to-top]` on the homepages; PRISM's inline script
+  only handles BibTeX copying.
 - Templates and paper pages obtain asset URLs only through `assetUrl()` in
   `src/templates/chrome.mjs`; a missing or malformed version throws. Never emit
   a bare `/assets/...` URL in a real `href`/`src`.
@@ -163,7 +167,7 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 
 ## Design
 
-- Follow `folio-design` v1.2.0. Never hand-edit `src/css/vendor/*` or
+- Follow `folio-design` v1.2.1. Never hand-edit `src/css/vendor/*` or
   `src/js/vendor/*`: the source repository, tag, base path and eight
   source → target mappings live in `folio.json`, and `npm run sync-folio`
   writes the managed files with a `Managed by folio-design` header. For a
@@ -173,9 +177,18 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   radii, typography and layout widths; `vendor/base.css` holds the shared
   reset, chrome, controls, figure frame and back-to-top; `vendor/card-row.css`
   holds the horizontal paper card; `vendor/paper.css` holds the 840px paper
-  template. `src/css/site-compat.css` follows managed styles and owns only
+  template. All four pages use the managed solid Z. seal SVG
+  (`brandMarkSvg()` / `.brand-mark__svg`) and the contrast-adaptive inline
+  favicon (`FAVICON_DATA_URI`). Paper pages keep the solid seal in `.brand`
+  inside `.header-left`, followed by `/` and the short page title, rather than
+  a back-arrow icon. `vendor/base.css` hides those breadcrumb labels below
+  600px and retains home brand names at very narrow widths. The favicon is
+  emitted at build time from `FAVICON_DATA_URI` into every page; on a free
+  paper page, write exactly one literal `<!-- FAVICON_DATA_URI -->` inside the
+  icon link's `href`, never a private copy of the URI.
+  `src/css/site-compat.css` follows managed styles and owns only
   the established organisation presentation adjustments (full-height 404,
-  Chinese card-title tracking, original favicon at narrow widths, PRISM footer
+  Chinese card-title tracking, retained homepage brand names at very narrow widths, PRISM footer
   clearance/inset). Do not move those overrides into vendor or change token
   values, button/card/footer geometry, theme/language controls, or the 960px /
   840px measures.
@@ -183,8 +196,9 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   boot script → title/meta/canonical/hreflang → Open Graph/Twitter → favicon →
   stylesheets (homepage: tokens → base → card-row → site-compat; 404: tokens →
   base → site-compat) → noscript → synchronous site compatibility script →
-  deferred theme script. PRISM follows the paper order documented under Assets.
-  Neither homepages nor 404 load `paper.css`, `to-top.js` or `lightbox.js`.
+  deferred theme controller → deferred `to-top.js`. PRISM follows the paper
+  order documented under Assets. Neither homepages nor 404 load `paper.css` or
+  `lightbox.js`; 404 also excludes `to-top.js`.
 - The 404 page is minimal: brand + one theme toggle in the header (no language
   link or external links), bilingual title/messages and English Home /
   中文主页 buttons, English shared footer, `noindex`, no canonical/hreflang/OG.

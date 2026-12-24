@@ -9,7 +9,7 @@
  */
 import { escapeHtml } from './html.mjs';
 import { icon } from './icons.mjs';
-import { LANG_CONFIG, renderHead, renderHeader, renderFooter } from './chrome.mjs';
+import { LANG_CONFIG, renderHead, renderHeader, renderFooter, renderToTop } from './chrome.mjs';
 
 /**
  * Normalize an author entry for the owner-highlight comparison: trim outer
@@ -150,6 +150,8 @@ ${cards}
   </main>
 
 ${renderFooter({ lang, data })}
+
+${renderToTop(ui)}
 </body>
 </html>
 `;

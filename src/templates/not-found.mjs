@@ -11,7 +11,7 @@
  * A missing page is never listed in the sitemap.
  */
 import { escapeHtml } from './html.mjs';
-import { FAVICON_DATA_URI } from './icons.mjs';
+import { FAVICON_DATA_URI, brandMarkSvg } from './icons.mjs';
 import { renderThemeToggle, renderFooter, assetUrl } from './chrome.mjs';
 
 /** Site-specific layout and Folio overrides follow the managed stylesheets. */
@@ -163,7 +163,7 @@ ${NOT_FOUND_STYLE}
   <header class="site-header">
     <div class="container header-inner">
       <a class="brand brand--home" href="/">
-        <span class="brand-mark" aria-hidden="true">${escapeHtml(site.brand_letter)}</span>
+        <span class="brand-mark" aria-hidden="true">${brandMarkSvg()}</span>
         <span class="brand-name">${escapeHtml(site.org_name)}</span>
       </a>
 

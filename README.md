@@ -29,6 +29,7 @@ Requirements: Node.js 20 or newer and npm.
 npm ci                 # install the pinned dependency from package-lock.json
 npm run check          # validate data/site.yml and data/papers.yml
 npm run build          # validate, render everything in memory, then replace dist/
+npm test               # node:test regressions; temporary builds never replace dist/
 npm run sync-folio     # refresh the vendored folio-design assets from folio.json
 ```
 
@@ -53,7 +54,7 @@ python3 -m http.server 8000 --directory dist
 The preview server is only a convenience; the site itself has no Python
 dependency.
 
-The shared `folio-design` v1.2.0 stylesheets and scripts live under
+The shared `folio-design` v1.2.1 stylesheets and scripts live under
 `src/css/vendor/` and `src/js/vendor/` and must not be edited by hand.
 `npm run sync-folio` downloads the eight files mapped in `folio.json` from
 `Ztqing4Agents/Skills` at the pinned tag; it needs Node 20+ and network access,
@@ -87,6 +88,7 @@ automatically, so an upgrade may still need local compatibility or review.
 │   │   ├── vendor/{theme-boot,theme,to-top,lightbox}.js  # synced, do not edit
 │   │   └── foliocompat.js        # theme storage and API bridge
 │   └── templates/{html,icons,chrome,home,not-found}.mjs
+├── test/                         # zero-dependency node:test regressions
 ├── scripts/
 │   ├── lib/data.mjs              # loader, contracts, discovery, summary
 │   ├── check-data.mjs            # npm run check
@@ -108,13 +110,17 @@ into `public/`.
 
 ## Design
 
-The visual system follows `folio-design` v1.2.0: Light / Dark / System themes,
+The visual system follows `folio-design` v1.2.1: Light / Dark / System themes,
 neutral semantic tokens from `src/css/vendor/tokens.css`, restrained colour and
 motion, and a single 960px chrome axis (`--layout-width`) shared by header,
 homepage content and footer. Homepages load tokens → base → card-row, then the
 local compatibility stylesheet. Paper pages keep their own 840px column
 (`--paper-width`) and load tokens → base → paper → site-compat, with the synced
 `to-top.js` and `lightbox.js` alongside the theme controller and its adapter.
+All four pages share an inline solid Z. seal and a contrast-adaptive SVG
+favicon. Paper headers use the solid seal with an organization / short-title
+breadcrumb. Both homepages render the localized floating back-to-top button
+after the footer; 404 stays a minimal page without it.
 The managed base holds the chrome, left-aligned `.page-intro`, horizontal cards
 and supporting figure styles; `site-compat.css` keeps the established 404,
 Chinese title tracking and footer clearance. The 404 loads only tokens, base,

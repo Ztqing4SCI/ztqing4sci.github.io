@@ -1,6 +1,6 @@
 # Site configuration: organisation identity, external links, SEO metadata and
 # every visible interface string in both languages. Templates never hard-code
-# copy; `ui.en` and `ui.zh` must share the exact same 20 keys (UI_KEYS).
+# copy; `ui.en` and `ui.zh` must share the exact same 21 keys (UI_KEYS).
 site_url: "https://ztqing4sci.github.io"
 org_name: "Ztqing4Sci"
 brand_letter: "Z"
@@ -50,6 +50,7 @@ ui:
     not_found_text: "The page you are looking for does not exist or has moved. Return to the homepage to browse papers, code, and resources."
     not_found_home_en: "English Home"
     not_found_home_zh: "中文主页"
+    back_to_top: "Back to top"
   zh:
     skip_link: "跳到主要内容"
     header_links_label: "外部链接"
@@ -71,3 +72,4 @@ ui:
     not_found_text: "你访问的页面不存在或已移动。返回主页可浏览论文、代码与实验资源。"
     not_found_home_en: "English Home"
     not_found_home_zh: "中文主页"
+    back_to_top: "回到顶部"

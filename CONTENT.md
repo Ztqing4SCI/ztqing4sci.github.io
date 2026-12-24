@@ -14,7 +14,7 @@ python3 -m http.server 8000 --directory dist
 ## 通用约定
 
 - `data/` 只有 `site.yml`（站点资料、链接、SEO 与全部界面文案）和 `papers.yml`（论文卡片列表，顺序即展示顺序）。
-- 所有可见文案都在 `site.yml` 的 `ui.en` / `ui.zh` 里，两语键集合必须严格相等且等于 `scripts/lib/data.mjs` 的 `UI_KEYS`（20 键）；新增或删除界面文案要两边同步，并同步 `UI_KEYS` 与模板。
+- 所有可见文案都在 `site.yml` 的 `ui.en` / `ui.zh` 里，两语键集合必须严格相等且等于 `scripts/lib/data.mjs` 的 `UI_KEYS`（21 键）；新增或删除界面文案要两边同步，并同步 `UI_KEYS` 与模板。
 - 图片路径不重复存图：`/images/...` 指向 `public/images/...`；`/<slug>/...` 指向 `papers/<slug>/...`。路径禁止 `..`、反斜杠和查询串，且必须是真实存在的普通文件。
 - 链接只接受完整 `https://` 外链（新标签打开并带外链图标），或站内 `/`、`/zh/`、`/<slug>/`（`<slug>` 必须有真实的 `papers/<slug>/index.html`）。`http://`、相对路径、未知 slug、多级路径都会报错。
 - 作者按原样显示，末尾 `*` 保留；去掉首尾空白与末尾所有 `*` 后与 `owner_names`（`Tongqing Zhu`、`朱同庆`）精确相等（区分大小写、与页面语言无关）的作者会自动加粗。`*` 留在 `<strong>` 之后、仍在作者 span 内。
@@ -75,9 +75,10 @@ cp -R papers/icassp2026-prism papers/<slug>
 2. 编辑 `papers/<slug>/index.html` 与 `static/images/`，替换成新论文的标题、作者、机构、摘要、正文、图注、BibTeX、`<title>` / description / canonical / OG / Twitter / citation 等 meta。图片留在该目录的 `static/images/`，正文用相对路径 `static/images/...` 引用（PRISM 的 `og-preview.jpg` 等也只放这里）。
 3. 保留自由 HTML 的写法与底部内联的 BibTeX 复制脚本（`Copy` / `Copied` 的状态反馈），不要写返回顶部监听；右下角 `.to-top` 按钮保留，事件由已登记的共享脚本处理。同时必须守住以下硬约束：
    - 文件里恰有一个 `<!-- THEME_BOOT -->` 占位注释（不要删、不要复制成两个、不要手写内联 boot）；构建会用 `src/js/vendor/theme-boot.js` 替换它。
-   - 共享 CSS/JS 写不带版本号的根绝对路径：`/assets/css/tokens.css`、`/assets/css/base.css`、`/assets/css/paper.css`、`/assets/js/theme.js`、`/assets/js/lightbox.js`。不要写 `?v=`、不要写旧共享目录或相对 `.css` / `.js` 路径；构建自动补 `?v=<hash>`，未注册的 `/assets/...` 会报错。
+   - 共享 CSS/JS 写不带版本号的根绝对路径：`/assets/css/tokens.css`、`/assets/css/base.css`、`/assets/css/paper.css`、`/assets/css/site-compat.css`、`/assets/js/foliocompat.js`、`/assets/js/theme.js`、`/assets/js/to-top.js`、`/assets/js/lightbox.js`。不要写 `?v=`、不要写旧共享目录或相对 `.css` / `.js` 路径；构建自动补 `?v=<hash>`，未注册的 `/assets/...` 会报错。
    - 主题按钮 `<button class="theme-toggle" ...>` 的开始标签必须带三个非空属性：`data-label-system`、`data-label-light`、`data-label-dark`（沿用英文标签即可）。
-   - 页脚版权、`All Publications`（`href="../"`）、`GitHub` 等可以保留或按模板修改；右下角 `.to-top` 悬浮按钮保留，其行为由 `/assets/js/to-top.js` 提供（模板已登记，勿重复写内联监听）；正文图片仍用相对 `static/images/...`。
+   - 顶栏沿用 `.header-left > .brand > .brand-mark > .brand-mark__svg` 与 `.brand-name`，后接 `.brand-sep`（`/`）与 `.brand-page`（PRISM）；印章是共用实心 Z.，不是返回箭头。favicon 的 `href` 恰写一个 `<!-- FAVICON_DATA_URI -->`，构建会从主页共用的真源注入明暗自适应内联 SVG data URI，不要手抄一份；不使用外部图标文件。
+   - 页脚版权、`All Publications`（`href="../"`）、`GitHub` 等可以保留或按模板修改；页脚之后、正文脚本之前的 `.to-top` 悬浮按钮保留（共享 `to-top.js` 负责滚到顶部，勿重复写内联监听）；正文图片仍用相对 `static/images/...`。
 4. 在 `data/papers.yml` 增加条目，站内链接写 `/<slug>/`，配图写 `/<slug>/static/images/...`：
 
 ```yaml
@@ -116,5 +117,6 @@ cp -R papers/icassp2026-prism papers/<slug>
 - `文件不存在（期望磁盘路径：...）`：按提示把图片放到对应位置，或修正 `src` / `og.image`。
 - `unregistered /assets/ reference`：论文页引用了未登记的 CSS/JS；只使用共享资源清单或把它登记到构建脚本的 `ASSETS`。
 - `papers/<slug>/index.html: missing / duplicate THEME_BOOT`：占位必须恰好一个。
+- `papers/<slug>/index.html: expected exactly one <!-- FAVICON_DATA_URI --> placeholder`：favicon 的 `href` 必须使用唯一的构建占位注释。
 - `.theme-toggle is missing data-label-*`：补齐三个按钮标签属性。
 - `folio-sync` 同步流程在交付前检查：使用 `npm run sync-folio` 刷新受管资源，不改 vendor；样式和脚本的兼容覆盖留在非受管文件。

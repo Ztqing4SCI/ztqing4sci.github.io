@@ -25,6 +25,7 @@ import { loadAndValidate, discoverPaperSlugs, PAPER_SLUG_PATTERN } from './lib/d
 import { renderHome } from '../src/templates/home.mjs';
 import { renderNotFound } from '../src/templates/not-found.mjs';
 import { assetUrl } from '../src/templates/chrome.mjs';
+import { FAVICON_DATA_URI } from '../src/templates/icons.mjs';
 
 const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const distDir = path.join(rootDir, 'dist');
@@ -43,6 +44,7 @@ const ASSETS = Object.freeze([
 ]);
 
 const THEME_BOOT_PLACEHOLDER = '<!-- THEME_BOOT -->';
+const FAVICON_PLACEHOLDER = '<!-- FAVICON_DATA_URI -->';
 const BOOT_PREFERENCE = "try{if(!['system','light','dark'].includes(localStorage.getItem('ztqing4sci.theme')))localStorage.removeItem('ztqing4sci.theme')}catch{}";
 
 /** Preserve valid legacy values ahead of the unmodified Folio boot (also covers 404). */
@@ -293,11 +295,13 @@ function validateFinalAttributes(html, slug) {
 /**
  * Rewrite a free-form paper page for the build:
  *   1. require exactly one literal <!-- THEME_BOOT --> placeholder;
- *   2. version registered /assets/ href/src values outside comments and
+ *   2. replace the favicon placeholder with the same adaptive data URI as the
+ *      generated pages;
+ *   3. version registered /assets/ href/src values outside comments and
  *      script/style text, reject unregistered or relative shared CSS/JS refs;
- *   3. require the .theme-toggle button's three data-label-* attributes;
- *   4. replace the placeholder with the inlined synchronous boot script;
- *   5. re-audit every final href/src attribute for a versioned /assets/ URL.
+ *   4. require the .theme-toggle button's three data-label-* attributes;
+ *   5. replace the placeholder with the inlined synchronous boot script;
+ *   6. re-audit every final href/src attribute for a versioned /assets/ URL.
  *
  * @param {string} source Raw UTF-8 contents of papers/<slug>/index.html.
  * @param {string} slug Paper page directory name.
@@ -321,6 +325,10 @@ export function rewritePaperPage(source, slug, assetVersions, bootScript) {
   if (placeholderCount > 1) {
     throw new Error(`papers/${slug}/index.html: expected exactly one ${THEME_BOOT_PLACEHOLDER} placeholder, found ${placeholderCount}`);
   }
+  const faviconCount = source.split(FAVICON_PLACEHOLDER).length - 1;
+  if (faviconCount !== 1) {
+    throw new Error(`papers/${slug}/index.html: expected exactly one ${FAVICON_PLACEHOLDER} placeholder, found ${faviconCount}`);
+  }
 
   let toggleCount = 0;
   const scanned = mapStartTags(source, (name, text) => {
@@ -339,6 +347,7 @@ export function rewritePaperPage(source, slug, assetVersions, bootScript) {
   const indentedBoot = boot.split('\n').map((line) => (line === '' ? '' : `    ${line}`)).join('\n');
   const scriptBlock = `<script>\n${indentedBoot}\n  </script>`;
   let output = scanned.output.replace(THEME_BOOT_PLACEHOLDER, () => scriptBlock);
+  output = output.replace(FAVICON_PLACEHOLDER, () => FAVICON_DATA_URI);
 
   if (output.includes(THEME_BOOT_PLACEHOLDER)) {
     throw new Error(`papers/${slug}/index.html: THEME_BOOT placeholder remained after injection`);
