@@ -386,7 +386,7 @@ describe('Generated and built HTML contracts', () => {
     }
     contains(loadFromHtml(html), boot.trimEnd(), 'template contains the complete original vendor boot');
     const diskBoot = loadFromHtml(onDisk);
-    contains(diskBoot, '/* Managed by folio-design (folio-design/v1.2.3). Do not edit directly. */', 'built boot keeps the vendor header');
+    contains(diskBoot, '/* Managed by folio-design (folio-design/v1.2.4). Do not edit directly. */', 'built boot keeps the vendor header');
     contains(diskBoot, '/* Ztqing4Sci: prefer the validated legacy key; boot still falls back to folio.theme. */', 'built boot has the legacy guard');
     contains(diskBoot, 'var stored = window.localStorage.getItem(STORAGE_KEY);', 'built boot retains the preference read');
     for (const output of [html, onDisk]) {
@@ -489,13 +489,13 @@ describe('Generated and built HTML contracts', () => {
 });
 
 describe('Styles, persistence compatibility and build rewriting', () => {
-  test('local compatibility complements v1.2.3 without overriding the seal, breadcrumb or home clearance', async () => {
+  test('local compatibility complements v1.2.4 without overriding the seal, breadcrumb or PRISM alignment', async () => {
     const fixed = await assets();
     const base = fixed['assets/css/base.css'].content;
     const compat = fixed['assets/css/site-compat.css'].content;
 
-    contains(base, '/* Managed by folio-design (folio-design/v1.2.3). Do not edit directly. */', 'base is v1.2.3');
-    contains(compat, '/*\n * Ztqing4Sci overrides for Folio Design v1.2.3.', 'compat targets v1.2.3');
+    contains(base, '/* Managed by folio-design (folio-design/v1.2.4). Do not edit directly. */', 'base is v1.2.4');
+    contains(compat, '/*\n * Ztqing4Sci overrides for Folio Design v1.2.4.', 'compat targets v1.2.4');
     for (const css of [base, compat]) excludes(css, 'folio-design/v1.2.0', 'no stale managed reference');
     const owned = ['.brand', '.brand-mark', '.brand-mark__svg', '.brand-mark__dot', '.brand-sep', '.brand-page'];
     const rules = cssRules(compat);
@@ -512,8 +512,8 @@ describe('Styles, persistence compatibility and build rewriting', () => {
       assert.ok(rules.some(({ selector }) => selector === expected), `existing adjustment kept: ${expected}`);
     }
     assert.ok(rules.filter(({ selector }) => selector === '.to-top').every(({ context, body }) => context.some((condition) => /600px/.test(condition)) && body === 'right: 1rem; bottom: 1rem;'), 'only the existing narrow-screen 404 inset is retained');
-    assert.ok(rules.some(({ context, selector, body }) => context.length === 0 && selector === '.paper-main ~ .site-footer' && body.includes('padding-bottom: 1.75rem')), 'PRISM keeps its own footer clearance');
-    assert.ok(rules.some(({ context, selector, body }) => context.some((condition) => /^@media \((?:max-width: )?1088px\)$/.test(condition)) && selector === '.paper-main ~ .site-footer .footer-links' && body.includes('margin-right: 3rem')), 'responsive footer-links clearance');
+    assert.ok(rules.some(({ context, selector, body }) => context.length === 0 && selector === '.paper-main ~ .site-footer' && body === 'padding-bottom: 1.75rem;'), 'PRISM keeps its own footer alignment');
+    assert.ok(rules.every(({ selector }) => !selector.includes('footer-links')), 'the managed paper footer owns link clearance');
     assert.ok(rules.some(({ context, selector, body }) => context.some((condition) => /^@media (?:screen and )?\(max-width: 340px\)$/.test(condition)) && selector === '.brand--home .brand-name' && body === 'display: inline;'), 'organisation name stays visible');
     assert.ok(rules.filter(({ selector }) => selector === '.site-footer').every(({ body }) => /padding-bottom:\s*0(?:;|$)/.test(body)), 'no blanket footer padding override');
     const vendorRules = cssRules(base);
@@ -521,16 +521,29 @@ describe('Styles, persistence compatibility and build rewriting', () => {
       ['.brand-mark', null, { 'background-color': 'var(--action-bg)', color: 'var(--action-fg)', border: '1px solid var(--action-bg)' }],
       ['[data-theme="dark"] .brand-mark__dot', null, { fill: '#71717A' }],
       ['.brand-sep', /600px/, { display: 'none' }], ['.brand-page', /600px/, { display: 'none' }],
-      ['.brand--home .brand-name', /340px/, { display: 'none' }], ['.site-footer', /1088px/, { 'padding-bottom': 'calc(1.75rem + 2.5rem + 1.5rem)' }],
+      ['.brand--home .brand-name', /340px/, { display: 'none' }],
+      ['.site-footer', null, { padding: '1.75rem 0', 'border-top': '1px solid var(--border)' }],
     ]) {
       const blocks = vendorRules.filter((rule) => rule.selector.split(',').some((name) => name.trim() === selector) && (media === null ? rule.context.length === 0 : rule.context.some((condition) => media.test(condition))));
       assert.ok(blocks.length > 0, selector);
       const body = blocks.map(({ body }) => body).join(';');
       for (const [property, value] of Object.entries(conditions)) {
-        assert.ok(body.split(';').map((declaration) => declaration.split(':').map((part) => part.trim())).some(([name, actual]) => name === property && actual === value), `${selector}: ${property}: ${value}; got ${body}`);
+        assert.ok(body.split(';').some((declaration) => declaration.trim() === `${property}: ${value}`), `${selector}: ${property}: ${value}; got ${body}`);
       }
     }
-    contains(base, 'folio-design/v1.2.3', 'version recorded in managed base');
+    const footerRules = vendorRules.filter(({ selector }) => selector === '.site-footer');
+    assert.deepEqual(footerRules.map(({ context, body }) => [context, body]), [[[], 'padding: 1.75rem 0; border-top: 1px solid var(--border); background-color: var(--bg-subtle);'], [['@media print'], 'padding-bottom: 1.75rem;']], 'the vendor footer keeps its screen and print padding, with no lifted-button height reserved at any breakpoint');
+    assert.ok(footerRules.every(({ context }) => context.length === 0 || context.includes('@media print')), 'no responsive footer padding overrides remain');
+    const paperRules = cssRules(fixed['assets/css/paper.css'].content);
+    const linkRules = paperRules.filter((rule) => rule.selector === '.site-footer .footer-links');
+    assert.deepEqual(linkRules.map(({ context, body }) => [context, body]), [[['@media screen and (max-width: 1088px)'], 'margin-right: 3rem;']], 'the managed paper template owns narrow footer-link clearance');
+    const liftRules = vendorRules.filter(({ selector }) => selector === '.to-top');
+    for (const [breakpoint, condition] of [['1.5rem', r => r.context.length === 0], ['1rem', r => r.context.some((line) => /^@media \(max-width: 600px\)$/.test(line))]]) {
+      const bodies = liftRules.filter(condition).map(({ body }) => body).join(';');
+      const bottoms = [...bodies.matchAll(/bottom\s*:\s*([^;]+)/g)].map(([, value]) => value.trim());
+      assert.ok(bottoms.includes(`calc(max(${breakpoint}, env(safe-area-inset-bottom, 0px)) + var(--to-top-lift, 0px))`), `back-to-top lift at the ${breakpoint === '1.5rem' ? 'default' : 'narrow'} offset: got ${bottoms.join(', ')}`);
+    }
+    contains(base, 'folio-design/v1.2.4', 'version recorded in managed base');
     for (const color of ['#F4F4F5', '#0B0C0F', '#71717A']) contains(await read('src/css/vendor/tokens.css'), color);
   });
 

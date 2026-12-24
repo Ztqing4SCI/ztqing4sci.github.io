@@ -1,10 +1,10 @@
 /*
- * Ztqing4Sci overrides for Folio Design v1.2.3.
+ * Ztqing4Sci overrides for Folio Design v1.2.4.
  *
  * Load after the managed tokens/base/card-row stylesheets on homepages and 404,
  * or after tokens/base/paper on the PRISM page. This file is not managed by
  * folio-sync. It keeps the approved organisation layout and the existing
- * small-screen footer clearance when vendor rules change; it owns no tokens.
+ * PRISM footer alignment; it owns no tokens.
  */
 
 /* 404 owns its full-height layout in its template. The vendor bilingual-404
@@ -49,16 +49,11 @@ html[lang="zh-CN"] .paper-card__title {
   }
 }
 
-/* PRISM already clears the floating button inside .footer-links. Do not apply
-   the personal profile's extra bottom padding, which would move the footer. */
+/* PRISM does not use the personal profile's footer padding. Keep its existing
+   bottom inset; the shared back-to-top button docks above the visible footer.
+   The managed paper template already applies the 1088px .footer-links inset. */
 .paper-main ~ .site-footer {
   padding-bottom: 1.75rem;
-}
-
-@media (max-width: 1088px) {
-  .paper-main ~ .site-footer .footer-links {
-    margin-right: 3rem;
-  }
 }
 
 @media (max-width: 600px) {

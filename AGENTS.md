@@ -76,7 +76,10 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   site-compat and, in order, synchronous `foliocompat.js`, deferred `theme.js`
   → `to-top.js` → `lightbox.js`. `to-top.js` serves the existing `#to-top`
   button on PRISM and `[data-to-top]` on the homepages; PRISM's inline script
-  only handles BibTeX copying.
+  only handles BibTeX copying. On scroll, resize and pageshow, `to-top.js`
+  measures the visible height of `.site-footer` and writes it to each
+  button's `--to-top-lift`. Managed CSS adds that lift to the bottom-safe-area
+  offset so the button docks above the footer without reserving footer padding.
 - Templates and paper pages obtain asset URLs only through `assetUrl()` in
   `src/templates/chrome.mjs`; a missing or malformed version throws. Never emit
   a bare `/assets/...` URL in a real `href`/`src`.
@@ -170,7 +173,7 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 
 ## Design
 
-- Follow `folio-design` v1.2.3. Never hand-edit `src/css/vendor/*` or
+- Follow `folio-design` v1.2.4. Never hand-edit `src/css/vendor/*` or
   `src/js/vendor/*`: the source repository, tag, base path and nine
   source → target mappings live in `folio.json`, and `npm run sync-folio`
   writes the managed files with a `Managed by folio-design` header. For a
@@ -192,9 +195,11 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   `src/css/site-compat.css` follows managed styles and owns only
   the established organisation presentation adjustments (full-height 404,
   Chinese card-title tracking, retained homepage brand names at very narrow widths, PRISM footer
-  clearance/inset). Do not move those overrides into vendor or change token
-  values, button/card/footer geometry, theme/language controls, or the 960px /
-  840px measures.
+  alignment). The shared paper template owns the responsive footer-links inset.
+  The organisation header keeps its two external links, and the shared footer
+  remains present. Do not move those overrides into vendor or change token values,
+  button/card/footer geometry, theme/language controls, or the 960px / 840px
+  measures.
 - Head order is a hard contract: charset → viewport → `theme-color` → inline
   boot script → title/meta/canonical/hreflang → Open Graph/Twitter → favicon →
   stylesheets (homepage: tokens → base → card-row → site-compat; 404: tokens →

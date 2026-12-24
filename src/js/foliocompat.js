@@ -1,5 +1,5 @@
 /*
- * Ztqing4Sci compatibility for Folio Design v1.2.3.
+ * Ztqing4Sci compatibility for Folio Design v1.2.4.
  *
  * Load synchronously before the deferred, read-only vendor theme controller.
  * First align the stores to the boot's precedence, then let that one real
