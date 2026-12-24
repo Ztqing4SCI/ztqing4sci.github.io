@@ -54,7 +54,7 @@ python3 -m http.server 8000 --directory dist
 The preview server is only a convenience; the site itself has no Python
 dependency.
 
-The shared `folio-design` v1.2.2 stylesheets and scripts live under
+The shared `folio-design` v1.2.3 stylesheets and scripts live under
 `src/css/vendor/` and `src/js/vendor/` and must not be edited by hand.
 `npm run sync-folio` downloads the nine files mapped in `folio.json` from
 `Ztqing4Agents/Skills` at the pinned tag; it needs Node 20+ and network access,
@@ -110,7 +110,7 @@ into `public/`.
 
 ## Design
 
-The visual system follows `folio-design` v1.2.2: Light / Dark / System themes,
+The visual system follows `folio-design` v1.2.3: Light / Dark / System themes,
 neutral semantic tokens from `src/css/vendor/tokens.css`, restrained colour and
 motion, and a single 960px chrome axis (`--layout-width`) shared by header,
 homepage content and footer. Homepages load tokens → base → card-row, then the

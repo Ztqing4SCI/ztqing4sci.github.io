@@ -364,9 +364,29 @@ describe('Generated and built HTML contracts', () => {
     const { pages, data, boot, versions } = await renderTemplates();
     const html = pages['404.html'];
     const onDisk = await fs.readFile(path.join(tmp, 'dist/404.html'), 'utf8');
+    for (const name of ['index.html', 'zh/index.html', 'icassp2026-prism/index.html']) {
+      const built = await fs.readFile(path.join(tmp, 'dist', name), 'utf8');
+      assert.equal(built.split('<title>').length, 2, `${name}: one document title`);
+      const start = built.indexOf('<title>');
+      const end = built.indexOf('</title>', start);
+      const title = built.slice(start + '<title>'.length, end);
+      if (name === 'icassp2026-prism/index.html') {
+        assert.equal(title, 'PRISM: Propagating-Based Refined Semantic Features with Bipartite Matching for Visible-Infrared Group Re-Identification');
+      } else {
+        assert.equal(title, data.site.meta[name === 'zh/index.html' ? 'zh' : 'en'].title, `${name}: original homepage title`);
+      }
+    }
+    assert.equal(data.site.ui.en.not_found_document_title, 'Page Not Found', 'English 404 document title has no site suffix');
+    assert.equal(data.site.ui.zh.not_found_document_title, '页面未找到', 'Chinese 404 document title has no site suffix');
+    assert.equal(data.site.meta.en.title, 'Ztqing4Sci · Open Research in Computer Vision and AI');
+    assert.equal(data.site.meta.zh.title, 'Ztqing4Sci · 计算机视觉与人工智能研究');
+    for (const output of [html, onDisk]) {
+      assert.equal(output.split('<title>Page Not Found</title>').length, 2, 'actual 404 output has the concise English title');
+      assert.equal(output.split('<title>').length, 2, '404 emits one title element');
+    }
     contains(loadFromHtml(html), boot.trimEnd(), 'template contains the complete original vendor boot');
     const diskBoot = loadFromHtml(onDisk);
-    contains(diskBoot, '/* Managed by folio-design (folio-design/v1.2.2). Do not edit directly. */', 'built boot keeps the vendor header');
+    contains(diskBoot, '/* Managed by folio-design (folio-design/v1.2.3). Do not edit directly. */', 'built boot keeps the vendor header');
     contains(diskBoot, '/* Ztqing4Sci: prefer the validated legacy key; boot still falls back to folio.theme. */', 'built boot has the legacy guard');
     contains(diskBoot, 'var stored = window.localStorage.getItem(STORAGE_KEY);', 'built boot retains the preference read');
     for (const output of [html, onDisk]) {
@@ -469,13 +489,13 @@ describe('Generated and built HTML contracts', () => {
 });
 
 describe('Styles, persistence compatibility and build rewriting', () => {
-  test('local compatibility complements v1.2.2 without overriding the seal, breadcrumb or home clearance', async () => {
+  test('local compatibility complements v1.2.3 without overriding the seal, breadcrumb or home clearance', async () => {
     const fixed = await assets();
     const base = fixed['assets/css/base.css'].content;
     const compat = fixed['assets/css/site-compat.css'].content;
 
-    contains(base, '/* Managed by folio-design (folio-design/v1.2.2). Do not edit directly. */', 'base is v1.2.2');
-    contains(compat, '/*\n * Ztqing4Sci overrides for Folio Design v1.2.2.', 'compat targets v1.2.2');
+    contains(base, '/* Managed by folio-design (folio-design/v1.2.3). Do not edit directly. */', 'base is v1.2.3');
+    contains(compat, '/*\n * Ztqing4Sci overrides for Folio Design v1.2.3.', 'compat targets v1.2.3');
     for (const css of [base, compat]) excludes(css, 'folio-design/v1.2.0', 'no stale managed reference');
     const owned = ['.brand', '.brand-mark', '.brand-mark__svg', '.brand-mark__dot', '.brand-sep', '.brand-page'];
     const rules = cssRules(compat);
@@ -510,7 +530,7 @@ describe('Styles, persistence compatibility and build rewriting', () => {
         assert.ok(body.split(';').map((declaration) => declaration.split(':').map((part) => part.trim())).some(([name, actual]) => name === property && actual === value), `${selector}: ${property}: ${value}; got ${body}`);
       }
     }
-    contains(base, 'folio-design/v1.2.2', 'version recorded in managed base');
+    contains(base, 'folio-design/v1.2.3', 'version recorded in managed base');
     for (const color of ['#F4F4F5', '#0B0C0F', '#71717A']) contains(await read('src/css/vendor/tokens.css'), color);
   });
 

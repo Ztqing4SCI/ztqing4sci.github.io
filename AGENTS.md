@@ -170,7 +170,7 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
 
 ## Design
 
-- Follow `folio-design` v1.2.2. Never hand-edit `src/css/vendor/*` or
+- Follow `folio-design` v1.2.3. Never hand-edit `src/css/vendor/*` or
   `src/js/vendor/*`: the source repository, tag, base path and nine
   source → target mappings live in `folio.json`, and `npm run sync-folio`
   writes the managed files with a `Managed by folio-design` header. For a
