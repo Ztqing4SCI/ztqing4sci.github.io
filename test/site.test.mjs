@@ -489,7 +489,7 @@ describe('Generated and built HTML contracts', () => {
 });
 
 describe('Styles, persistence compatibility and build rewriting', () => {
-  test('local compatibility complements v1.2.4 without overriding the seal, breadcrumb or PRISM alignment', async () => {
+  test('local compatibility complements v1.2.4 without overriding the seal, breadcrumb or shared controls', async () => {
     const fixed = await assets();
     const base = fixed['assets/css/base.css'].content;
     const compat = fixed['assets/css/site-compat.css'].content;
@@ -499,7 +499,7 @@ describe('Styles, persistence compatibility and build rewriting', () => {
     for (const css of [base, compat]) excludes(css, 'folio-design/v1.2.0', 'no stale managed reference');
     const owned = ['.brand', '.brand-mark', '.brand-mark__svg', '.brand-mark__dot', '.brand-sep', '.brand-page'];
     const rules = cssRules(compat);
-    assert.ok(rules.length > 8);
+    assert.ok(rules.length >= 7);
     for (const { selector } of rules) {
       assert.ok(!/[{}]/.test(selector), `parsed selector: ${selector}`);
       const classes = [...selector.matchAll(/\.[a-z][\w-]*/gi)].map(([name]) => name);
@@ -507,15 +507,13 @@ describe('Styles, persistence compatibility and build rewriting', () => {
     }
     for (const expected of [
       '.not-found', '.not-found__code', '.not-found__title', '.not-found__message', '.not-found__actions',
-      'html[lang="zh-CN"] .paper-card__title', '.paper-main ~ .site-footer',
+      'html[lang="zh-CN"] .paper-card__title',
     ]) {
       assert.ok(rules.some(({ selector }) => selector === expected), `existing adjustment kept: ${expected}`);
     }
-    assert.ok(rules.filter(({ selector }) => selector === '.to-top').every(({ context, body }) => context.some((condition) => /600px/.test(condition)) && body === 'right: 1rem; bottom: 1rem;'), 'only the existing narrow-screen 404 inset is retained');
-    assert.ok(rules.some(({ context, selector, body }) => context.length === 0 && selector === '.paper-main ~ .site-footer' && body === 'padding-bottom: 1.75rem;'), 'PRISM keeps its own footer alignment');
+    assert.ok(rules.every(({ selector }) => !selector.includes('.to-top') && !/\.site-footer\b/.test(selector)), 'shared back-to-top and footer styles remain owned by the vendor');
     assert.ok(rules.every(({ selector }) => !selector.includes('footer-links')), 'the managed paper footer owns link clearance');
     assert.ok(rules.some(({ context, selector, body }) => context.some((condition) => /^@media (?:screen and )?\(max-width: 340px\)$/.test(condition)) && selector === '.brand--home .brand-name' && body === 'display: inline;'), 'organisation name stays visible');
-    assert.ok(rules.filter(({ selector }) => selector === '.site-footer').every(({ body }) => /padding-bottom:\s*0(?:;|$)/.test(body)), 'no blanket footer padding override');
     const vendorRules = cssRules(base);
     for (const [selector, media, conditions] of [
       ['.brand-mark', null, { 'background-color': 'var(--action-bg)', color: 'var(--action-fg)', border: '1px solid var(--action-bg)' }],
@@ -542,6 +540,7 @@ describe('Styles, persistence compatibility and build rewriting', () => {
       const bodies = liftRules.filter(condition).map(({ body }) => body).join(';');
       const bottoms = [...bodies.matchAll(/bottom\s*:\s*([^;]+)/g)].map(([, value]) => value.trim());
       assert.ok(bottoms.includes(`calc(max(${breakpoint}, env(safe-area-inset-bottom, 0px)) + var(--to-top-lift, 0px))`), `back-to-top lift at the ${breakpoint === '1.5rem' ? 'default' : 'narrow'} offset: got ${bottoms.join(', ')}`);
+      assert.ok(rules.every((rule) => !rule.selector.split(',').some((name) => name.trim() === '.to-top' && (breakpoint === '1.5rem' ? rule.context.length === 0 : rule.context.some((line) => /600px/.test(line))))), 'compatibility leaves the vendor bottom calculation for the back-to-top control intact');
     }
     contains(base, 'folio-design/v1.2.4', 'version recorded in managed base');
     for (const color of ['#F4F4F5', '#0B0C0F', '#71717A']) contains(await read('src/css/vendor/tokens.css'), color);

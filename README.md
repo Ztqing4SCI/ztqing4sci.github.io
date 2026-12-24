@@ -121,13 +121,15 @@ All four pages share an inline solid Z. seal and a contrast-adaptive SVG
 favicon. Paper headers use the solid seal with an organization / short-title
 breadcrumb. Both homepages render the localized floating back-to-top button
 after the footer; 404 stays a minimal page without it.
-The managed base holds the chrome, left-aligned `.page-intro`, horizontal cards
-and supporting figure styles; `site-compat.css` keeps the established 404,
-Chinese title tracking and PRISM footer alignment. The shared `to-top.js`
-measures the footer visible in the viewport on scroll, resize and `pageshow`,
-then raises the floating button by that height via `--to-top-lift`. Both the
-homepages and PRISM dock the button above the footer without reserving extra
-footer padding; the paper template retains its narrow-screen link clearance.
+The managed base holds the chrome, left-aligned `.page-intro`, horizontal cards,
+supporting figure styles, footer spacing and back-to-top offsets;
+`site-compat.css` keeps the established 404 styling, Chinese title tracking and
+narrow homepage brand names. The shared `to-top.js` measures the footer visible
+in the viewport on scroll, resize and `pageshow`, then raises the floating
+button by that height via `--to-top-lift`. Both the homepages and PRISM dock
+the button above the footer without reserving extra footer padding, including
+on mobile where managed `base.css` keeps the bottom-safe-area offset intact.
+The paper template retains its narrow-screen link clearance.
 The 404 loads only tokens, base,
 the compatibility stylesheet and only the two theme scripts. The managed
 native view transitions use opacity and respect reduced motion.

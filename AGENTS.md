@@ -193,9 +193,10 @@ npm run sync-folio -- <tag>  # sync <tag> and update folio.json
   paper page, write exactly one literal `<!-- FAVICON_DATA_URI -->` inside the
   icon link's `href`, never a private copy of the URI.
   `src/css/site-compat.css` follows managed styles and owns only
-  the established organisation presentation adjustments (full-height 404,
-  Chinese card-title tracking, retained homepage brand names at very narrow widths, PRISM footer
-  alignment). The shared paper template owns the responsive footer-links inset.
+  the established organisation presentation adjustments (404 layout and narrow
+  width, Chinese card-title tracking, and retained homepage brand names at very
+  narrow widths). The shared paper template owns the responsive footer-links
+  inset; the vendor controls the back-to-top offsets and footer spacing.
   The organisation header keeps its two external links, and the shared footer
   remains present. Do not move those overrides into vendor or change token values,
   button/card/footer geometry, theme/language controls, or the 960px / 840px

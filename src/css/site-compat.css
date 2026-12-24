@@ -3,8 +3,7 @@
  *
  * Load after the managed tokens/base/card-row stylesheets on homepages and 404,
  * or after tokens/base/paper on the PRISM page. This file is not managed by
- * folio-sync. It keeps the approved organisation layout and the existing
- * PRISM footer alignment; it owns no tokens.
+ * folio-sync. It keeps the approved organisation layout; it owns no tokens.
  */
 
 /* 404 owns its full-height layout in its template. The vendor bilingual-404
@@ -49,22 +48,8 @@ html[lang="zh-CN"] .paper-card__title {
   }
 }
 
-/* PRISM does not use the personal profile's footer padding. Keep its existing
-   bottom inset; the shared back-to-top button docks above the visible footer.
-   The managed paper template already applies the 1088px .footer-links inset. */
-.paper-main ~ .site-footer {
-  padding-bottom: 1.75rem;
-}
-
 @media (max-width: 600px) {
   .not-found {
     width: calc(100% - 2rem);
-  }
-
-  /* Keep the original near-edges inset. The vendor button also targets
-     #to-top; this unlayered selector wins over its layered fallback. */
-  .to-top {
-    right: 1rem;
-    bottom: 1rem;
   }
 }
