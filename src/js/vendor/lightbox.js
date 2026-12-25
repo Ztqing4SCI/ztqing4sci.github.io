@@ -1,4 +1,4 @@
-/* Managed by folio-design (folio-design/v1.2.7). Do not edit directly. */
+/* Managed by folio-design (folio-design/v1.2.8). Do not edit directly. */
 /*
  * Folio Design figure lightbox — zero dependencies, progressive enhancement.
  *
@@ -11,6 +11,8 @@
  *   trigger into .lightbox__caption below the image. Caption markup is copied
  *   as static HTML so <strong>Figure N.</strong> keeps its visual weight; the
  *   caption is rewritten on every open and hidden when the figure has none.
+ * - data-lightbox-surface="theme" switches the frame to the active palette
+ *   without the white-sheet filter. Any other value keeps the default sheet.
  * - --lightbox-caption-height reserves the measured caption height plus its
  *   top gap, so the image and caption fit the viewport together on phones and
  *   desktops. A ResizeObserver refreshes that reservation when the caption
@@ -45,6 +47,7 @@
   var closeButton = null;
   var lastTrigger = null;
   var captionObserver = null;
+  var frame = null;
 
   /** Lazily create the single shared modal and wire its close paths. */
   function createDialog() {
@@ -62,7 +65,7 @@
     button.title = 'Close';
     button.innerHTML = CLOSE_ICON;
 
-    var frame = document.createElement('div');
+    frame = document.createElement('div');
     frame.className = 'figure-frame lightbox__frame';
 
     var image = document.createElement('img');
@@ -156,6 +159,7 @@
     }
     lastTrigger = trigger;
 
+    frame.classList.toggle('lightbox__frame--theme', trigger.getAttribute('data-lightbox-surface') === 'theme');
     dialogImage.alt = trigger.alt || '';
     var naturalWidth = trigger.naturalWidth || parseInt(trigger.getAttribute('width'), 10) || 0;
     var naturalHeight = trigger.naturalHeight || parseInt(trigger.getAttribute('height'), 10) || 0;
